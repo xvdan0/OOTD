@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO 商家登录 — 登录管理你的店铺、上新单品、发布活动。">
+  <title>商家登录 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="merchant-login">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="merchant.html" class="btn btn-sm btn-outline">进入商家中心</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" style="min-height:74vh;display:flex;align-items:center">
+      <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">
+        <div class="auth-intro">
+          <span class="eyebrow">FOR DESIGNERS & SHOPS</span>
+          <h1 class="display" style="font-size:clamp(40px,5vw,68px)">把好品味<br>开成一家店</h1>
+          <p class="lead">商家登录后可管理店铺资料、上架单品、发布促销活动，并实时查看店铺订单。</p>
+          <ul class="auth-perks">
+            <li><span>✓</span> 管理店铺主页与在售商品</li>
+            <li><span>✓</span> 创建上新 / 满减 / 折扣活动</li>
+            <li><span>✓</span> 查看订单，数据云端同步</li>
+          </ul>
+          <p class="tiny" style="margin-top:22px">只是想看看功能？<a href="merchant.html?demo=1" style="color:var(--accent)">以演示身份进入商家中心 →</a></p>
+        </div>
+
+        <div class="form-card" id="merchant-auth-card" style="max-width:460px;width:100%;margin-inline:auto">
+          <div class="auth-tabs" role="tablist">
+            <a href="login.html" class="auth-tab" role="tab">个人登录</a>
+            <span class="auth-tab active" role="tab" aria-selected="true">商家登录</span>
+          </div>
+
+          <div id="merchant-signed-in" style="display:none;text-align:center;padding:20px 0">
+            <div class="auth-avatar" id="merchant-signed-avatar">✓</div>
+            <h2 class="h3" style="margin-top:18px">已登录</h2>
+            <p class="muted" id="merchant-signed-name"></p>
+            <a href="merchant.html" class="btn btn-block" style="margin-top:20px" id="merchant-go-dashboard">进入商家中心</a>
+            <button class="btn btn-outline btn-block" id="merchant-signout-btn" style="margin-top:10px">退出登录</button>
+            <button type="button" class="text-btn danger" data-action="delete-account" style="margin-top:14px">注销商家账号</button>
+          </div>
+
+          <form id="merchant-login-form">
+            <span class="eyebrow">MERCHANT SIGN IN</span>
+            <h2 class="h3" style="margin:10px 0 6px">登录你的商家账号</h2>
+            <p class="muted" style="font-size:13px;margin:0 0 26px">输入手机号获取验证码，未入驻将引导你完成入驻。</p>
+
+            <div class="field">
+              <label for="merchant-phone">手机号</label>
+              <input id="merchant-phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" required>
+              <div class="field-error" id="merchant-phone-error"></div>
+            </div>
+
+            <div class="field">
+              <label for="merchant-code">验证码</label>
+              <div style="display:flex;gap:10px;align-items:flex-end">
+                <input id="merchant-code" name="code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code" style="flex:1">
+                <button type="button" class="btn btn-sm btn-outline" id="merchant-send-code" style="flex-shrink:0;min-width:112px">获取验证码</button>
+              </div>
+              <div class="field-error" id="merchant-code-error"></div>
+              <div class="field-hint" id="merchant-code-sent-hint" style="display:none">验证码已发送，请查收短信。</div>
+            </div>
+
+            <button class="btn btn-block" id="merchant-submit-login" type="submit" style="margin-top:8px">登录 / 入驻</button>
+            <p class="tiny" style="text-align:center;margin:18px 0 0;line-height:1.7">登录即表示同意服务条款与隐私说明。<br>商家账号与个人账号使用同一手机号。</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/merchant-login.js"></script>
+  <script src="js/account-delete.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

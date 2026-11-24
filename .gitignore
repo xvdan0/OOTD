@@ -1,0 +1,19 @@
+# 敏感凭证（真实密钥绝不提交）
+.env
+.env.local
+.env.*.local
+server/.env
+
+# WorkBuddy 本地元数据（含本机路径，不提交到 GitHub）
+.wbapp_*.genie
+.workbuddy/
+
+# 依赖与缓存
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.log

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="我的穿搭库 — 管理你的 OOTD，自由设置公开或隐藏。">
+  <title>我的穿搭库 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="me">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="me.html" class="btn btn-sm btn-outline">个人中心</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">MY WARDROBE</span>
+        <h1 class="display">我的穿搭库</h1>
+        <p class="lead">你的每一套 OOTD 都在这里，公开或隐藏由你决定。</p>
+      </div>
+    </section>
+
+    <!-- 未登录引导 -->
+    <section class="section" id="guest-view" style="display:none">
+      <div class="container" style="text-align:center">
+        <span class="eyebrow">SIGN IN REQUIRED</span>
+        <h2 class="h2">登录后查看你的穿搭库</h2>
+        <p class="lead" style="margin:0 auto 28px">用手机号验证码快速登录，新用户将自动注册。你的穿搭数据保存在云端，跨设备可用。</p>
+        <a href="login.html?back=me.html" class="btn">登录 / 注册</a>
+      </div>
+    </section>
+
+    <!-- 已登录内容 -->
+    <div id="member-view" style="display:none">
+      <section class="section-sm">
+        <div class="container">
+          <div class="profile-bar">
+            <div class="profile-avatar" id="profile-avatar">✦</div>
+            <div>
+              <div class="profile-name" id="profile-name">穿搭爱好者</div>
+              <div class="profile-meta" id="profile-count">共 0 套穿搭</div>
+            </div>
+            <div class="profile-actions">
+              <a href="wardrobe.html" class="btn btn-sm btn-outline">我的衣柜</a>
+              <a href="share.html" class="btn btn-sm">+ 发布新穿搭</a>
+              <button class="btn btn-sm btn-outline" id="signout-btn">退出登录</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete-account">注销账号</button>
+            </div>
+          </div>
+
+          <div class="section-head" style="margin-bottom:24px">
+            <div>
+              <span class="eyebrow">YOUR COLLECTION</span>
+              <h2 class="h2" style="font-size:34px">全部穿搭</h2>
+            </div>
+          </div>
+          <div id="manage-list"></div>
+        </div>
+      </section>
+    </div>
+    <section class="section-sm" style="background:var(--bg-pure);border-top:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">ORDER HISTORY</span>
+            <h2 class="h2" style="font-size:34px">我的订单</h2>
+            <p class="lead">演示支付生成的订单记录，不发生真实扣款。</p>
+          </div>
+          <a href="shops.html" class="link-more">继续逛店 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:14px;height:14px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div id="my-orders"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/taobao.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/me.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/account-delete.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

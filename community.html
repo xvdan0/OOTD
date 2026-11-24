@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO 社区 — 交流穿搭技巧、单品测评与穿搭灵感，和懂穿搭的人聊点真心话。">
+  <title>风格社区 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="community">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">THE COMMUNITIES</span>
+        <h1 class="display">风格社区</h1>
+        <p class="lead">每一种风格都是一个社区。用标签找到同好，一篇内容可以同时属于多个社区。</p>
+      </div>
+    </section>
+
+    <!-- 社区广场：按 tag 浏览所有社区 -->
+    <section class="section-sm" id="community-plaza">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">EXPLORE BY TAG</span>
+            <h2 class="h2">全部社区</h2>
+          </div>
+          <button class="btn btn-sm" id="new-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg>
+            创建社区 Tag
+          </button>
+        </div>
+        <div class="community-toolbar">
+          <div class="search-box community-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="tag-search" type="search" placeholder="搜索社区标签…" aria-label="搜索社区标签">
+          </div>
+          <div class="tag-filter" id="tag-filter">
+            <button class="filter-opt active" data-tag-filter="all">全部</button>
+            <button class="filter-opt" data-tag-filter="base">风格社区</button>
+            <button class="filter-opt" data-tag-filter="custom">自建社区</button>
+          </div>
+        </div>
+        <div class="community-grid" id="tag-grid"></div>
+      </div>
+    </section>
+
+    <!-- 单个 tag 社区：穿搭 + 话题 -->
+    <section class="section-sm" id="community-detail" hidden>
+      <div class="container">
+        <button class="back-link" data-action="back-to-plaza">← 返回全部社区</button>
+        <div class="community-hero" id="community-hero"></div>
+        <div class="community-leaderboard-wrap" id="community-leaderboard-wrap" hidden>
+          <div class="section-head" style="margin-top:26px">
+            <div>
+              <span class="eyebrow">LOVED IN THIS STYLE</span>
+              <h2 class="h2">本风格喜爱榜</h2>
+            </div>
+          </div>
+          <div class="leader-grid leader-grid-compact" id="community-leaderboard"></div>
+        </div>
+        <div class="community-columns">
+          <div class="community-column">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">OOTD IN THIS TAG</span>
+                <h2 class="h2">社区穿搭</h2>
+              </div>
+              <a href="share.html" class="btn btn-sm">发布穿搭</a>
+            </div>
+            <div class="masonry" id="community-looks"></div>
+          </div>
+          <div class="community-column">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">TOPICS</span>
+                <h2 class="h2">社区话题</h2>
+              </div>
+              <button class="btn btn-sm" id="community-new-topic">发起话题</button>
+            </div>
+            <div class="post-list" id="post-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1600&q=80" alt="" loading="lazy" onerror="imgFallback(this)">
+      <div class="container">
+        <span class="eyebrow" style="color:#e8c99a">INSPIRE & BE INSPIRED</span>
+        <h2 class="h2">有好品味，也有好故事。</h2>
+        <p style="margin-bottom:28px">把你的穿搭分享出来，让更多人找到自己的风格。</p>
+        <a href="share.html" class="btn btn-light">发布我的 OOTD</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="explore.html?style=极简">极简穿搭</a></li><li><a href="explore.html?style=街头">街头穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="community.html">穿搭话题</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="#">关于我们</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/taobao.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

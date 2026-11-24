@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="我的衣柜 — 上传自己的单品，让 AI 结合所在地推荐搭配与相似穿搭。">
+  <title>我的衣柜 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('embed');</script>
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="wardrobe">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="me.html" class="btn btn-sm btn-outline">个人中心</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">MY WARDROBE · STYLED BY AI</span>
+        <h1 class="display">我的衣柜</h1>
+        <p class="lead">把你拥有的衣服放进来。AI 读懂你的衣橱，结合所在地和季节，告诉你今天怎么穿。</p>
+      </div>
+    </section>
+
+    <!-- 未登录引导 -->
+    <section class="section" id="guest-view" style="display:none">
+      <div class="container" style="text-align:center">
+        <span class="eyebrow">SIGN IN REQUIRED</span>
+        <h2 class="h2">登录后开启你的私人衣柜</h2>
+        <p class="lead" style="margin:0 auto 28px">照片只保存在你自己的私有空间，只有你能查看；AI 会参考这些单品为你生成搭配。</p>
+        <a href="login.html?back=wardrobe.html" class="btn">登录 / 注册</a>
+      </div>
+    </section>
+
+    <div id="member-view" style="display:none">
+      <!-- 容量与 VIP -->
+      <section class="wardrobe-status-wrap">
+        <div class="container">
+          <div class="wardrobe-status" id="wardrobe-status">
+            <div class="wardrobe-status-text">
+              <span class="eyebrow">CAPACITY</span>
+              <strong id="plan-label">免费版</strong>
+              <span id="plan-desc">每个季节 · 每种款式最多 5 件，搭配最多 2 套</span>
+            </div>
+            <button class="btn btn-sm" id="vip-activate" type="button">开通 VIP · 无限容量</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 衣柜单品 -->
+      <section class="section-sm">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">YOUR PIECES</span>
+              <h2 class="h2" style="font-size:34px">衣柜里的单品</h2>
+              <p class="lead" id="wardrobe-meta">共 0 件 · 上传越多，搭配越准</p>
+            </div>
+            <button class="btn btn-sm" id="add-toggle">+ 添加单品</button>
+          </div>
+
+          <form class="wardrobe-form" id="wardrobe-form" hidden>
+            <div class="wardrobe-form-grid">
+              <div class="field">
+                <label for="w-file">衣服照片 <span class="req">*</span></label>
+                <input id="w-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+              </div>
+              <div class="field">
+                <label for="w-name">单品名称 <span class="req">*</span></label>
+                <input id="w-name" name="name" maxlength="40" required placeholder="例如：米色廓形西装外套">
+              </div>
+              <div class="field">
+                <label for="w-category">款式（分区）</label>
+                <select id="w-category" name="category">
+                  <optgroup label="服装">
+                    <option>上衣</option><option>下装</option><option>外套</option>
+                    <option>连衣裙</option><option>包袋</option>
+                  </optgroup>
+                  <optgroup label="首饰盒">
+                    <option>项链</option><option>耳环</option><option>戒指</option>
+                    <option>手链</option><option>胸针</option><option>配饰</option>
+                  </optgroup>
+                  <optgroup label="鞋子">
+                    <option>鞋履</option><option>单鞋</option><option>靴子</option>
+                    <option>运动鞋</option><option>凉鞋</option><option>高跟鞋</option>
+                  </optgroup>
+                  <optgroup label="化妆台">
+                    <option>底妆</option><option>口红</option><option>眼妆</option>
+                    <option>香水</option><option>护肤</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field">
+                <label for="w-color">颜色</label>
+                <input id="w-color" name="color" maxlength="20" placeholder="例如：米白 / 黑色 / 牛仔蓝">
+              </div>
+              <div class="field">
+                <label for="w-style">风格</label>
+                <select id="w-style" name="style">
+                  <option value="">不限</option>
+                  <option>极简</option><option>街头</option><option>复古</option><option>通勤</option>
+                  <option>运动</option><option>日系</option><option>Y2K</option><option>机能风</option>
+                  <option>暗黑系</option><option>山系</option><option>芭蕾风</option><option>老钱风</option>
+                  <option>汉服</option><option>洛丽塔</option><option>新中式</option><option>JK制服</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="w-season">适合季节</label>
+                <select id="w-season" name="season">
+                  <option value="">四季</option><option>春</option><option>夏</option><option>秋</option><option>冬</option>
+                </select>
+              </div>
+            </div>
+            <div class="wardrobe-form-foot">
+              <span class="wardrobe-hint" id="quota-hint">照片仅存于你的私有空间，最大 6MB。</span>
+              <div class="wardrobe-form-btns">
+                <button type="button" class="btn btn-sm btn-outline" id="add-cancel">取消</button>
+                <button type="submit" class="btn btn-sm" id="add-submit">保存到衣柜</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="wardrobe-zone-tabs" id="zone-tabs" role="tablist" aria-label="衣柜分区"></div>
+          <div class="wardrobe-tabs" id="season-tabs" role="tablist" aria-label="按季节查看衣柜"></div>
+          <div id="wardrobe-groups"></div>
+        </div>
+      </section>
+
+      <!-- 我的搭配库 -->
+      <section class="section" id="outfit-section" style="background:var(--bg-pure);border-block:1px solid var(--line)">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">MY LOOKS · SAVED BY YOU</span>
+              <h2 class="h2">我的搭配库</h2>
+              <p class="lead" id="outfit-meta">从衣柜里挑几件，自己搭好保存起来 · 免费 2 套</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-outline" id="outfit-build-toggle" type="button">+ 新建搭配</button>
+              <button class="btn btn-sm btn-outline" type="button" data-action="open-fitting" data-source="selected" title="用当前选中的单品在 3D 人台上试穿">◈ 3D 试穿</button>
+            </div>
+          </div>
+
+          <form class="outfit-builder" id="outfit-form" hidden>
+            <p class="outfit-builder-hint">在上方衣柜卡片点击「选入搭配」，选好后在这里保存。</p>
+            <div class="outfit-builder-grid">
+              <div class="field">
+                <label for="of-name">搭配名称 <span class="req">*</span></label>
+                <input id="of-name" name="name" maxlength="40" required placeholder="例如：周末咖啡馆通勤">
+              </div>
+              <div class="field">
+                <label for="of-season">季节</label>
+                <select id="of-season" name="season">
+                  <option value="">不限</option><option>春</option><option>夏</option><option>秋</option><option>冬</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="of-style">风格</label>
+                <select id="of-style" name="style">
+                  <option value="">不限</option>
+                  <option>极简</option><option>街头</option><option>复古</option><option>通勤</option>
+                  <option>运动</option><option>日系</option><option>Y2K</option><option>机能风</option>
+                  <option>暗黑系</option><option>山系</option><option>芭蕾风</option><option>老钱风</option>
+                  <option>汉服</option><option>洛丽塔</option><option>新中式</option><option>JK制服</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="of-note">搭配备注</label>
+                <input id="of-note" name="note" maxlength="120" placeholder="例如：外套敞开穿，露出腰线">
+              </div>
+            </div>
+            <div class="outfit-builder-foot">
+              <span class="outfit-selected-count" id="outfit-selected-count">已选 0 件</span>
+              <div class="wardrobe-form-btns">
+                <button type="button" class="btn btn-sm btn-outline" id="outfit-cancel">取消</button>
+                <button type="submit" class="btn btn-sm" id="outfit-save">保存这套搭配</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="saved-outfit-grid" id="saved-outfits"></div>
+        </div>
+      </section>
+
+      <!-- AI 搭配建议 -->
+      <section class="section" id="ai-section" style="background:var(--bg-pure);border-block:1px solid var(--line)">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">AI STYLIST · MADE FOR YOUR CLOSET</span>
+              <h2 class="h2">今天穿什么</h2>
+              <p class="lead">只从你自己的衣柜里选单品，结合所在地气候与季节给出搭配。</p>
+            </div>
+          </div>
+
+          <div class="ai-controls">
+            <div class="field">
+              <label for="ai-city">所在地</label>
+              <div class="ai-city-row">
+                <select id="ai-city"><option value="">不限城市</option></select>
+                <button class="btn btn-sm btn-outline" id="ai-locate" type="button" title="根据浏览器定位选择城市">定位</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ai-season">季节</label>
+              <select id="ai-season"><option>春</option><option>夏</option><option>秋</option><option>冬</option></select>
+            </div>
+            <div class="field">
+              <label for="ai-model">AI 模型</label>
+              <select id="ai-model"><option value="">加载中…</option></select>
+            </div>
+            <div class="field ai-action-field">
+              <button class="btn" id="ai-generate" type="button">生成搭配建议</button>
+            </div>
+          </div>
+
+          <div class="ai-result" id="ai-result">
+            <div class="empty ai-empty">
+              <h3 class="h3">先添加几件单品，再让 AI 搭配</h3>
+              <p>至少 2 件衣服就能生成建议；搭配越多，方案越丰富。</p>
+            </div>
+          </div>
+          <p class="data-note">※ 所在地只用于判断气候与穿衣厚度，不会公开你的精确位置；AI 只读取你衣柜里的单品信息，不包含照片中的其他内容。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/taobao.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/wardrobe.js"></script>
+  <script src="js/fitting-room.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

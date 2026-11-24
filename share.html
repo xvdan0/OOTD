@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在 OOTD STUDIO 分享你的每日穿搭：上传照片、添加单品购买链接，让灵感可被复制。">
+  <title>发布 OOTD — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="share">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">SHARE YOUR LOOK</span>
+        <h1 class="display">分享我的 OOTD</h1>
+        <p class="lead">记录今天穿了什么，附上单品和购买链接，让灵感可以被复制。</p>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container-narrow">
+        <div class="form-tip" id="publish-tip">
+          发布说明：需登录后发布。穿搭保存到你的云端个人库，可随时在「个人中心」设置公开或隐藏，跨设备同步。
+        </div>
+        <form class="form-card" id="share-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="s-title">穿搭标题 <span class="req">*</span></label>
+              <input id="s-title" name="title" required maxlength="50" placeholder="例如：黑白秩序 · 都市通勤">
+            </div>
+            <div class="field">
+              <label for="s-author">你的昵称</label>
+              <input id="s-author" name="author" maxlength="20" placeholder="留空则显示为「匿名穿搭者」">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="s-style">风格</label>
+              <select id="s-style" name="style">
+                <option>极简</option><option>街头</option><option>复古</option>
+                <option>通勤</option><option>运动</option><option>日系</option>
+                <option>Y2K</option><option>机能风</option><option>暗黑系</option><option>山系</option>
+                <option>芭蕾风</option><option>老钱风</option>
+                <option>汉服</option><option>洛丽塔</option><option>新中式</option><option>JK制服</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-occasion">场合</label>
+              <select id="s-occasion" name="occasion">
+                <option>日常</option><option>通勤</option><option>约会</option>
+                <option>旅行</option><option>派对</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>发布到社区（可多选）</label>
+            <div class="tag-picker" id="share-tag-picker"></div>
+            <div class="tag-create-inline"><input id="share-new-tag" maxlength="12" placeholder="新建社区 Tag"><button type="button" class="btn btn-outline btn-sm" data-action="add-share-tag">添加</button></div>
+            <div class="field-hint">一篇穿搭可以同时进入多个社区；默认选中你所选的风格社区。</div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="s-season">季节</label>
+              <select id="s-season" name="season">
+                <option>春</option><option>夏</option><option selected>秋</option><option>冬</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-city">所在城市</label>
+              <select id="s-city" name="city">
+                <option value="">不指定</option>
+                <option>北京</option><option>上海</option><option>广州</option><option>深圳</option>
+                <option>杭州</option><option>成都</option><option>武汉</option><option>西安</option>
+                <option>南京</option><option>重庆</option><option>长沙</option><option>厦门</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="s-image-url">或粘贴图片链接</label>
+            <input id="s-image-url" name="image-url" type="url" placeholder="https://images.unsplash.com/…">
+            <div class="field-hint">上传本地图片优先；也可直接粘贴网络图片地址。</div>
+          </div>
+
+          <div class="field">
+            <label>谁可以看到这套穿搭</label>
+            <div class="visibility-choice">
+              <label class="vis-opt"><input type="radio" name="visibility" value="public" checked> <span><strong>公开</strong><small>进入社区灵感库，所有人可见</small></span></label>
+              <label class="vis-opt"><input type="radio" name="visibility" value="private"> <span><strong>隐藏</strong><small>仅自己可见，随时可改为公开</small></span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="look-image">上传穿搭照片</label>
+            <input id="look-image" type="file" accept="image/*" aria-label="上传穿搭照片">
+            <img id="image-preview" class="image-preview" alt="图片预览">
+          </div>
+
+          <div class="field">
+            <label for="s-note">穿搭心得</label>
+            <textarea id="s-note" name="note" maxlength="500" placeholder="说说这套穿搭的思路、单品选择或小技巧…"></textarea>
+          </div>
+
+          <div class="items-head">单品清单 · 添加购买链接</div>
+          <div id="items-box"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="add-item" style="margin-bottom:36px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg>
+            添加单品
+          </button>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn" type="submit">发布这套 OOTD</button>
+            <a href="explore.html" class="btn btn-outline">取消</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="explore.html?style=极简">极简穿搭</a></li><li><a href="explore.html?style=街头">街头穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="community.html">穿搭话题</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="#">关于我们</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/taobao.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

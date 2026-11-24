@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO — 分享你的每日穿搭，发现灵感穿搭库，附上单品购买链接，和同好交流穿搭心得。">
+  <title>OOTD STUDIO — 穿出你的态度</title>
+  <meta property="og:title" content="OOTD STUDIO — 穿出你的态度">
+  <meta property="og:description" content="分享 OOTD、发现灵感穿搭、交流穿搭心得的极简时尚社区。">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="home">
+
+  <!-- 导航 -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home-hero">
+      <div class="hero-slides" id="hero-slides">
+        <img class="hero-media active" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1920&q=85" data-caption="THE NEW SEASON / 新季序曲" alt="时尚穿搭展示" onerror="imgFallback(this)">
+        <img class="hero-media" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1920&q=85" data-caption="QUIET LUXURY / 静奢之境" alt="极简穿搭灵感" onerror="imgFallback(this)">
+        <img class="hero-media" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1920&q=85" data-caption="STREET NOTES / 街头笔记" alt="街头风格穿搭" onerror="imgFallback(this)">
+        <img class="hero-media" src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1920&q=85" data-caption="EVERYDAY EDIT / 日常精选" alt="日常穿搭街拍" onerror="imgFallback(this)">
+      </div>
+      <div class="hero-corner-caption" id="hero-caption" aria-hidden="true">THE NEW SEASON / 新季序曲</div>
+      <div class="container hero-content">
+        <span class="eyebrow">OOTD STUDIO · 穿搭灵感社区</span>
+        <h1 class="display">穿出你的态度<br><em>WEAR YOUR ATTITUDE</em></h1>
+        <p class="lead">记录每日穿搭，附上真实购买链接。<br>在这里，每个人都是自己的造型师。</p>
+        <div class="hero-actions">
+          <a href="explore.html" class="btn btn-light">探索灵感穿搭 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="share.html" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.7)">发布我的 OOTD</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>12.8k</strong><span>灵感穿搭</span></div>
+          <div><strong>8.6k+</strong><span>穿搭爱好者</span></div>
+          <div><strong>320+</strong><span>精选品牌</span></div>
+        </div>
+        <div class="hero-carousel" id="hero-carousel" aria-label="首页图片轮播">
+          <button class="hero-arrow" type="button" data-hero="prev" aria-label="上一张">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="hero-dots" id="hero-dots"></div>
+          <span class="hero-counter" id="hero-counter">01 / 04</span>
+          <button class="hero-arrow" type="button" data-hero="next" aria-label="下一张">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选穿搭 -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">CURATED FOR YOU</span>
+            <h2 class="h2">今日精选穿搭</h2>
+            <p class="lead">来自社区的真实 OOTD，每一套都附可购买的单品清单。</p>
+          </div>
+          <a href="explore.html" class="link-more">浏览全部灵感 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:14px;height:14px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="category-bar" style="margin-bottom:34px">
+          <button class="category-chip active" data-style="全部">全部风格</button>
+          <button class="category-chip" data-style="极简">极简</button>
+          <button class="category-chip" data-style="街头">街头</button>
+          <button class="category-chip" data-style="复古">复古</button>
+          <button class="category-chip" data-style="通勤">通勤</button>
+          <button class="category-chip" data-style="运动">运动</button>
+          <button class="category-chip" data-style="日系">日系</button>
+          <button class="category-chip" data-style="Y2K">Y2K</button>
+          <button class="category-chip" data-style="机能风">机能风</button>
+          <button class="category-chip" data-style="暗黑系">暗黑系</button>
+          <button class="category-chip" data-style="山系">山系</button>
+          <button class="category-chip" data-style="芭蕾风">芭蕾风</button>
+          <button class="category-chip" data-style="老钱风">老钱风</button>
+          <button class="category-chip" data-style="汉服">汉服</button>
+          <button class="category-chip" data-style="洛丽塔">洛丽塔</button>
+          <button class="category-chip" data-style="新中式">新中式</button>
+          <button class="category-chip" data-style="JK制服">JK制服</button>
+        </div>
+
+        <div class="masonry" id="featured-looks"></div>
+      </div>
+    </section>
+
+    <!-- 风格喜爱榜 -->
+    <section class="section-sm" id="style-leaderboard-section" style="background:var(--bg-pure);border-block:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">STYLE LEADERBOARD</span>
+            <h2 class="h2">风格喜爱榜</h2>
+            <p class="lead">每种风格被喜欢最多的穿搭，第一名会登上首页轮播。</p>
+          </div>
+        </div>
+        <div class="leader-grid" id="style-leaderboard"></div>
+      </div>
+    </section>
+
+    <!-- 三种玩法 -->
+    <section class="section-sm" style="background:var(--bg-pure);border-block:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">HOW IT WORKS</span>
+            <h2 class="h2">穿搭，从来不是一个人的事</h2>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <a href="explore.html" class="feature-card">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80" alt="灵感穿搭库" loading="lazy" onerror="imgFallback(this)">
+            <span class="eyebrow" style="color:#e8c99a">01 / INSPIRATION</span>
+            <h3>灵感穿搭库</h3>
+            <p>按风格、场合、季节筛选，找到属于你的下一套穿搭。</p>
+            <span class="link-more" style="color:#fff;border-color:#fff">去逛逛</span>
+          </a>
+          <a href="share.html" class="feature-card">
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80" alt="分享我的穿搭" loading="lazy" onerror="imgFallback(this)">
+            <span class="eyebrow" style="color:#e8c99a">02 / SHARE</span>
+            <h3>分享我的 OOTD</h3>
+            <p>上传穿搭照片，添加单品和购买链接，让灵感可被复制。</p>
+            <span class="link-more" style="color:#fff;border-color:#fff">去发布</span>
+          </a>
+          <a href="nearby.html" class="feature-card">
+            <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80" alt="同城穿搭" loading="lazy" onerror="imgFallback(this)">
+            <span class="eyebrow" style="color:#e8c99a">03 / NEARBY</span>
+            <h3>看看同城怎么穿</h3>
+            <p>定位你所在的城市，发现附近的人都在穿什么。</p>
+            <span class="link-more" style="color:#fff;border-color:#fff">去发现</span>
+          </a>
+          <a href="community.html" class="feature-card">
+            <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80" alt="社区交流" loading="lazy" onerror="imgFallback(this)">
+            <span class="eyebrow" style="color:#e8c99a">04 / COMMUNITY</span>
+            <h3>交流穿搭心得</h3>
+            <p>技巧、测评、求推荐，和懂穿搭的人聊点真心话。</p>
+            <span class="link-more" style="color:#fff;border-color:#fff">去讨论</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 时尚杂志 -->
+    <section class="magazine" id="magazine">
+      <div class="container">
+        <div class="magazine-head">
+          <div>
+            <span class="eyebrow">THE OOTD EDIT</span>
+            <h2 class="h2">时尚杂志</h2>
+            <p class="lead">关于穿搭的故事，值得像读一本杂志那样慢慢翻。</p>
+          </div>
+          <div class="magazine-issue">
+            <span class="magazine-issue-no">01</span>
+            <span class="magazine-issue-meta">ISSUE NO.01<br>2026 · 冬季刊</span>
+          </div>
+        </div>
+
+        <div class="magazine-layout">
+          <article class="magazine-cover" data-action="mag-article" data-mag="cover" tabindex="0" role="button" aria-label="阅读封面故事">
+            <img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1200&q=85" alt="冬季穿搭封面故事" loading="lazy" onerror="imgFallback(this)">
+            <div class="magazine-cover-shade"></div>
+            <div class="magazine-cover-copy">
+              <span class="magazine-kicker">COVER STORY · 封面故事</span>
+              <h3 class="magazine-cover-title">冬天的答案，<br>是穿得「少」一点</h3>
+              <p>用三件单品重新定义冬季衣橱——少一点堆叠，多一点态度。</p>
+              <span class="magazine-read">阅读全文 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            </div>
+            <span class="magazine-cover-badge">OOTD<br>MAGAZINE</span>
+          </article>
+
+          <div class="magazine-stories" id="magazine-stories"></div>
+        </div>
+
+        <div class="magazine-foot">
+          <span>THE OOTD EDIT · CURATED STORIES FOR EVERYDAY STYLE</span>
+          <a href="explore.html" class="link-more">寻找更多灵感 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:14px;height:14px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 本周热门单品 -->
+    <section class="section" id="shop-picks" style="background:var(--bg-pure)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">EDITOR'S PICKS</span>
+            <h2 class="h2">本周热门单品</h2>
+            <p class="lead">编辑精选与淘宝 / 天猫在售同款，点击直达购买页面。</p>
+          </div>
+          <span class="data-stamp" id="finds-stamp">数据采集 · 2026.11.24</span>
+        </div>
+        <div class="product-grid" id="hot-items"></div>
+        <p class="data-note" id="finds-note">※ 部分商品为公开网页检索到的活动价快照，仅作选品参考；实际价格、库存以淘宝搜索结果页为准。</p>
+      </div>
+    </section>
+
+    <!-- 社区热议 -->
+    <section class="section-sm" style="background:var(--bg-pure);border-top:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">COMMUNITY TALK</span>
+            <h2 class="h2">社区热议</h2>
+          </div>
+          <a href="community.html" class="link-more">进入社区 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:14px;height:14px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="post-list" id="home-posts"></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-banner">
+      <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1600&q=80" alt="" loading="lazy" onerror="imgFallback(this)">
+      <div class="container">
+        <span class="eyebrow" style="color:#e8c99a">YOUR STYLE, YOUR STORY</span>
+        <h2 class="h2">今天穿什么？<br>让灵感从这里开始。</h2>
+        <p style="margin-bottom:28px">加入 OOTD STUDIO，记录你的每一天穿搭。</p>
+        <a href="share.html" class="btn btn-light">发布第一套 OOTD</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="explore.html?style=极简">极简穿搭</a></li><li><a href="explore.html?style=街头">街头穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="community.html">穿搭话题</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="#">关于我们</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/taobao.js"></script>
+  <script src="js/taobao-api.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/fitting-room.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/cart-badge.js"></script>
+</body>
+</html>

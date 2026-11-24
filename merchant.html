@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO 商家中心 — 申请入驻、上架单品、管理店铺订单。">
+  <title>商家中心 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="merchant">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">MERCHANT STUDIO</span>
+        <h1 class="display">商家中心</h1>
+        <p class="lead">开一家店，上架你的单品，在这里管理订单。</p>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container">
+        <div class="merchant-notice" id="merchant-notice"></div>
+        <div class="merchant-auth-bar" id="merchant-auth-bar">
+          <span id="merchant-auth-text">当前为演示模式，未登录也能体验入驻、上新与活动管理。</span>
+          <span class="merchant-auth-actions">
+            <a href="merchant-login.html" class="text-btn" id="merchant-login-link">商家登录 / 注册 →</a>
+            <button type="button" class="text-btn" id="merchant-logout-btn" style="display:none">退出商家登录</button>
+            <button type="button" class="text-btn danger" id="merchant-delete-account" style="display:none" data-action="delete-account">注销商家账号</button>
+          </span>
+        </div>
+
+        <!-- 入驻表单 -->
+        <div id="onboard-view">
+          <form class="form-card" data-form="merchant-onboard" id="onboard-form">
+            <span class="eyebrow">BECOME A SELLER</span>
+            <h2 class="h3" style="margin:12px 0 26px">申请商家入驻</h2>
+            <div class="form-row">
+              <div class="field"><label for="shop-name-input">店铺名称 *</label><input id="shop-name-input" name="name" required maxlength="40" placeholder="例如：无隅 WUYU"></div>
+              <div class="field"><label for="shop-owner-input">主理人</label><input id="shop-owner-input" name="owner" maxlength="20" placeholder="你的名字"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="shop-style-input">主营风格</label><select id="shop-style-input" name="style"></select></div>
+              <div class="field"><label for="shop-city-input">所在城市</label><input id="shop-city-input" name="city" maxlength="20" placeholder="例如：上海"></div>
+            </div>
+            <div class="field"><label for="shop-tagline-input">一句话介绍</label><input id="shop-tagline-input" name="tagline" maxlength="80" placeholder="用一句话说清你的店铺气质"></div>
+            <div class="field"><label for="shop-desc-input">店铺介绍</label><textarea id="shop-desc-input" name="description" rows="4" maxlength="500" placeholder="选品理念、主理人故事……"></textarea></div>
+            <div class="form-row">
+              <div class="field"><label for="shop-cover-url">封面图片链接</label><input id="shop-cover-url" name="cover" type="url" placeholder="https://…（推荐用公开图片链接）"></div>
+              <div class="field"><label for="shop-cover-file">或上传封面</label><input id="shop-cover-file" name="coverFile" type="file" accept="image/*"><span class="field-hint">登录后上传的图片仅登录用户可见；未登录请使用图片链接。</span></div>
+            </div>
+            <button type="submit" class="btn btn-block">提交入驻申请</button>
+          </form>
+        </div>
+
+        <!-- 店铺管理 -->
+        <div id="dashboard-view" hidden>
+          <div class="merchant-dashboard-head">
+            <div>
+              <span class="eyebrow">MY SHOP</span>
+              <h2 class="h3" id="dashboard-shop-name">我的店铺</h2>
+              <p class="tiny" id="dashboard-shop-meta"></p>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <a href="#" class="btn btn-sm btn-outline" id="dashboard-shop-link" target="_blank">查看店铺主页</a>
+              <button type="button" class="btn btn-sm btn-outline" data-action="merchant-edit-profile">编辑店铺资料</button>
+              <button type="button" class="btn btn-sm btn-outline" data-action="merchant-reset">重新选择店铺</button>
+            </div>
+          </div>
+
+          <div class="merchant-stats" id="merchant-stats"></div>
+
+          <div class="merchant-columns">
+            <div>
+              <form class="form-card" data-form="product-add" id="product-form">
+                <span class="eyebrow">NEW ITEM</span>
+                <h3 class="h3" style="margin:10px 0 22px">上架新单品</h3>
+                <div class="field"><label for="product-name">商品名称 *</label><input id="product-name" name="name" required maxlength="80" placeholder="例如：双面羊毛廓形大衣"></div>
+                <div class="form-row">
+                  <div class="field"><label for="product-price">售价 *</label><input id="product-price" name="price" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+                  <div class="field"><label for="product-original">原价</label><input id="product-original" name="original_price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="product-category">款式分类</label><select id="product-category" name="category"></select></div>
+                  <div class="field"><label for="product-stock">库存</label><input id="product-stock" name="stock" type="number" min="0" step="1" value="10"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="product-brand">品牌</label><input id="product-brand" name="brand" maxlength="60" placeholder="默认使用店铺名称"></div>
+                  <div class="field"><label for="product-style">风格</label><select id="product-style" name="style"></select></div>
+                </div>
+                <div class="field"><label for="product-image-url">商品图片链接</label><input id="product-image-url" name="image" type="url" placeholder="https://…"></div>
+                <div class="field"><label for="product-image-file">或上传图片</label><input id="product-image-file" name="imageFile" type="file" accept="image/*"></div>
+                <div class="field"><label for="product-flat-url">商品平面图链接 *（试穿专用）</label><input id="product-flat-url" name="flat_image" type="url" placeholder="https://… 正面平铺图"></div>
+                <div class="field"><label for="product-flat-file">或上传平面图 *</label><input id="product-flat-file" type="file" accept="image/*"></div>
+                <p class="tiny flat-tip">平面图 = 衣服正面平铺、纯色背景的照片。3D 试穿只使用这张图贴合人台，因此上架必填。</p>
+                <div class="field"><label for="product-desc">商品描述</label><textarea id="product-desc" name="description" rows="3" maxlength="300" placeholder="面料、版型、搭配建议……"></textarea></div>
+                <button type="submit" class="btn btn-block">上架商品</button>
+              </form>
+            </div>
+            <div>
+              <div class="manage-block">
+                <div class="manage-block-head"><h3 class="h3">店内商品</h3><span class="tiny" id="manage-product-count"></span></div>
+                <div id="manage-products"></div>
+              </div>
+              <div class="manage-block" style="margin-top:24px">
+                <div class="manage-block-head"><h3 class="h3">店铺订单</h3><span class="tiny">演示订单</span></div>
+                <div id="manage-orders"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 店铺活动管理 -->
+          <div class="manage-block merchant-activities" style="margin-top:28px">
+            <div class="manage-block-head">
+              <div>
+                <span class="eyebrow">CAMPAIGNS</span>
+                <h3 class="h3" style="margin:8px 0 0">店铺活动</h3>
+                <p class="tiny" style="margin:6px 0 0">创建上新、满减、折扣活动，活动会展示在店铺主页。</p>
+              </div>
+              <button type="button" class="btn btn-sm" data-action="activity-form-toggle">+ 新建活动</button>
+            </div>
+
+            <form class="form-card activity-form" data-form="activity-add" id="activity-form" hidden>
+              <div class="form-row">
+                <div class="field"><label for="activity-title">活动名称 *</label><input id="activity-title" name="title" required maxlength="80" placeholder="例如：秋冬上新 满300减50"></div>
+                <div class="field"><label for="activity-type">活动类型</label><select id="activity-type" name="type"><option>上新</option><option>满减</option><option>折扣</option><option>满赠</option><option>限时</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="activity-badge">角标文案</label><input id="activity-badge" name="badge" maxlength="20" placeholder="例如：SALE / NEW / 7折"></div>
+                <div class="field"><label for="activity-percent">折扣力度（折扣活动填，如 8 表示 8 折）</label><input id="activity-percent" name="percent" type="number" min="0" max="9.9" step="0.1" placeholder="留空则不启用折扣价"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="activity-start">开始日期</label><input id="activity-start" name="start" type="date"></div>
+                <div class="field"><label for="activity-end">结束日期</label><input id="activity-end" name="end" type="date"></div>
+              </div>
+              <div class="field"><label for="activity-summary">活动说明</label><textarea id="activity-summary" name="summary" rows="2" maxlength="300" placeholder="一句话讲清活动利益点"></textarea></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="submit" class="btn">保存活动</button>
+                <button type="button" class="btn btn-outline" data-action="activity-form-cancel">取消</button>
+              </div>
+            </form>
+
+            <div id="manage-activities"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 编辑店铺资料弹窗 -->
+  <div class="modal" id="profile-modal">
+    <div class="modal-backdrop" data-action="profile-modal-close"></div>
+    <div class="modal-panel" style="grid-template-columns:1fr;max-width:560px">
+      <button type="button" class="modal-close" data-action="profile-modal-close" aria-label="关闭">×</button>
+      <div class="modal-info">
+      <span class="eyebrow">EDIT SHOP</span>
+      <h3 class="h3" style="margin:10px 0 22px">编辑店铺资料</h3>
+      <form data-form="merchant-profile" id="profile-form">
+        <div class="form-row">
+          <div class="field"><label for="profile-name">店铺名称 *</label><input id="profile-name" name="name" required maxlength="40"></div>
+          <div class="field"><label for="profile-owner">主理人</label><input id="profile-owner" name="owner" maxlength="20"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="profile-style">主营风格</label><select id="profile-style" name="style"></select></div>
+          <div class="field"><label for="profile-city">所在城市</label><input id="profile-city" name="city" maxlength="20"></div>
+        </div>
+        <div class="field"><label for="profile-tagline">一句话介绍</label><input id="profile-tagline" name="tagline" maxlength="80"></div>
+        <div class="field"><label for="profile-description">店铺介绍</label><textarea id="profile-description" name="description" rows="4" maxlength="500"></textarea></div>
+        <div class="field"><label for="profile-cover-url">封面图片链接</label><input id="profile-cover-url" name="cover" type="url" placeholder="https://…"></div>
+        <div class="field"><label for="profile-cover-file">或上传封面</label><input id="profile-cover-file" name="coverFile" type="file" accept="image/*"></div>
+        <button type="submit" class="btn btn-block">保存资料</button>
+      </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="shops.html">设计师店铺</a></li><li><a href="nearby.html">同城穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="merchant.html">商家入驻</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="cart.html">购物车</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/account-delete.js"></script>
+  <script src="js/cart-badge.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+</body>
+</html>

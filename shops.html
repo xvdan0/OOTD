@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO 设计师店铺 — 发现独立设计师、古着买手与风格主理人的精选单品，支持站内购物车结算。">
+  <title>设计师店铺 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="shops">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head shop-page-head">
+      <div class="container">
+        <span class="eyebrow">CURATED SHOPS</span>
+        <h1 class="display">设计师店铺</h1>
+        <p class="lead">独立设计师、古着买手与风格主理人。逛进一家店，把喜欢的风格直接带回家。</p>
+        <div class="page-head-actions">
+          <a href="merchant.html" class="btn">申请入驻</a>
+          <a href="cart.html" class="btn btn-outline">查看购物车</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container">
+        <div class="shop-toolbar">
+          <div class="category-bar" id="shop-style-filters"></div>
+          <label class="shop-city-select">
+            <span class="tiny">城市</span>
+            <select id="shop-city-filter" class="select-input"><option value="全部">全部城市</option></select>
+          </label>
+        </div>
+        <div class="result-meta" id="shop-result-meta"></div>
+        <div class="shop-grid" id="merchant-grid"></div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80" alt="" loading="lazy" onerror="imgFallback(this)">
+      <div class="container">
+        <span class="eyebrow" style="color:#e8c99a">OPEN YOUR SHOP</span>
+        <h2 class="h2">有好品味？<br>开一家属于你的店。</h2>
+        <p style="margin-bottom:28px">上传单品、管理订单，让更多人穿你选的衣服。</p>
+        <a href="merchant.html" class="btn btn-light">申请商家入驻</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="shops.html">设计师店铺</a></li><li><a href="nearby.html">同城穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="merchant.html">商家入驻</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="cart.html">购物车</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/cart-badge.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+</body>
+</html>

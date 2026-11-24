@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OOTD STUDIO 购物车 — 管理心仪单品，填写收货信息并结算。">
+  <title>购物车 — OOTD STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page="cart">
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="OOTD STUDIO 首页">OOTD<span>.</span><span class="logo-sub">STUDIO</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="nav-link" data-page="home">首页</a>
+        <a href="explore.html" class="nav-link" data-page="explore">灵感穿搭库</a>
+        <a href="share.html" class="nav-link" data-page="share">发布 OOTD</a>
+        <a href="nearby.html" class="nav-link" data-page="nearby">同城穿搭</a>
+        <a href="wardrobe.html" class="nav-link" data-page="wardrobe">我的衣柜</a>
+        <a href="community.html" class="nav-link" data-page="community">风格社区</a>
+        <a href="shops.html" class="nav-link" data-page="shops">设计师店铺</a>
+        <a href="merchant.html" class="nav-link" data-page="merchant">商家中心</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" data-action="nav-search" aria-label="搜索穿搭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="cart.html" class="icon-btn cart-link" aria-label="购物车">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2l2.4-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-badge" data-cart-badge>0</span>
+        </a>
+        <a href="share.html" class="btn btn-sm">分享穿搭</a>
+        <button class="icon-btn nav-toggle" data-action="nav-toggle" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">YOUR BAG</span>
+        <h1 class="display">购物车</h1>
+        <p class="lead">把喜欢的单品放在一起，确认后即可结算。</p>
+      </div>
+    </section>
+
+    <!-- 购物车视图 -->
+    <section class="section-sm" id="cart-view">
+      <div class="container">
+        <div class="cart-layout">
+          <div class="cart-main">
+            <div class="cart-toolbar">
+              <label class="cart-select-all"><input type="checkbox" id="cart-select-all" checked><span>全选</span></label>
+              <span class="tiny" id="cart-item-count"></span>
+              <button type="button" class="text-btn tryon-btn" data-action="open-fitting" data-source="cart">试穿选中搭配</button>
+              <button type="button" class="text-btn" data-action="cart-clear">清空购物车</button>
+            </div>
+            <div id="cart-groups"></div>
+          </div>
+          <aside class="cart-summary">
+            <h3 class="h3">订单摘要</h3>
+            <div class="cart-summary-row"><span>商品金额</span><strong id="cart-subtotal">¥0</strong></div>
+            <div class="cart-summary-row"><span>运费</span><strong id="cart-shipping">¥0</strong></div>
+            <div class="cart-summary-row cart-summary-total"><span>合计</span><strong id="cart-total">¥0</strong></div>
+            <p class="tiny" style="margin:8px 0 20px">演示站点运费为 0，不产生真实扣款。</p>
+            <button type="button" class="btn btn-block" data-action="cart-checkout" id="cart-checkout-btn">去结算</button>
+            <a href="shops.html" class="btn btn-outline btn-block" style="margin-top:12px">继续逛店</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结算视图 -->
+    <section class="section-sm" id="checkout-view" hidden>
+      <div class="container container-narrow">
+        <div class="checkout-head">
+          <button type="button" class="text-btn" data-action="checkout-back">← 返回购物车</button>
+          <h2 class="h3" style="margin-top:10px">确认订单</h2>
+        </div>
+        <div class="checkout-layout">
+          <form class="form-card" data-form="checkout" id="checkout-form">
+            <h3 class="h3">收货信息</h3>
+            <div class="form-row">
+              <div class="field"><label for="recv-name">收货人</label><input id="recv-name" name="name" required maxlength="20" placeholder="请输入姓名"></div>
+              <div class="field"><label for="recv-phone">手机号</label><input id="recv-phone" name="phone" required pattern="1\d{10}" maxlength="11" placeholder="11 位手机号"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="recv-city">城市</label><input id="recv-city" name="city" required maxlength="20" placeholder="例如：上海"></div>
+              <div class="field"><label for="recv-zip">邮编（选填）</label><input id="recv-zip" name="zip" maxlength="10" placeholder="例如：200000"></div>
+            </div>
+            <div class="field"><label for="recv-address">详细地址</label><textarea id="recv-address" name="address" required maxlength="120" rows="3" placeholder="街道、门牌号、楼层等"></textarea></div>
+
+            <h3 class="h3" style="margin-top:12px">支付方式</h3>
+            <div class="pay-methods">
+              <label class="pay-method"><input type="radio" name="payment" value="wechat" checked><span><strong>微信支付</strong><em>演示通道 · 不真实扣款</em></span></label>
+              <label class="pay-method"><input type="radio" name="payment" value="alipay"><span><strong>支付宝</strong><em>演示通道 · 不真实扣款</em></span></label>
+              <label class="pay-method"><input type="radio" name="payment" value="card"><span><strong>银行卡</strong><em>演示通道 · 不真实扣款</em></span></label>
+            </div>
+            <button type="submit" class="btn btn-block" style="margin-top:28px">确认支付 <span id="pay-amount">¥0</span></button>
+            <p class="tiny" style="margin-top:14px;text-align:center">本站点为课程作业演示，支付仅生成订单记录，不涉及真实资金交易。</p>
+          </form>
+          <aside class="checkout-side">
+            <h3 class="h3">订单明细</h3>
+            <div id="checkout-summary"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 支付成功视图 -->
+    <section class="section-sm" id="order-success-view" hidden>
+      <div class="container container-narrow text-center">
+        <div class="success-mark">✓</div>
+        <h2 class="h2" style="margin-top:24px">支付成功</h2>
+        <p class="lead" style="margin:0 auto 20px">订单已生成。这是演示支付，未发生真实扣款。</p>
+        <div class="success-order" id="success-order"></div>
+        <div style="margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="me.html" class="btn">查看我的订单</a>
+          <a href="shops.html" class="btn btn-outline">继续逛店</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">OOTD<span>.</span><span class="logo-sub" style="color:rgba(255,255,255,.4)">STUDIO</span></a>
+          <p class="footer-desc">一个属于穿搭爱好者的极简社区。分享 OOTD，发现灵感，让好品味被看见。</p>
+        </div>
+        <div><h4>探索</h4><ul><li><a href="explore.html">灵感穿搭库</a></li><li><a href="shops.html">设计师店铺</a></li><li><a href="nearby.html">同城穿搭</a></li></ul></div>
+        <div><h4>参与</h4><ul><li><a href="share.html">发布 OOTD</a></li><li><a href="community.html">风格社区</a></li><li><a href="merchant.html">商家入驻</a></li></ul></div>
+        <div><h4>关于</h4><ul><li><a href="cart.html">购物车</a></li><li><a href="#">合作联系</a></li><li><a href="#">隐私说明</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> OOTD STUDIO. ALL RIGHTS RESERVED.</span>
+        <span>WEAR YOUR ATTITUDE.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/fitting-room.js"></script>
+  <script src="js/cart-badge.js"></script>
+  <script src="js/wardrobe-drawer.js"></script>
+  <script src="js/nav-back.js"></script>
+</body>
+</html>
