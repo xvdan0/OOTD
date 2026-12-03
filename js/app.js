@@ -33,7 +33,7 @@
       title: row.title,
       author: row.owner_name || '社区穿搭者',
       handle: '@community',
-      avatar: 'https://i.pravatar.cc/100?img=' + ((Number(row.id) % 70) + 1),
+      avatar: (global.OOTDAssets ? global.OOTDAssets.avatarFor('C' + row.id) : ''),
       image: row.image_url || '',
       style: row.style || '日常',
       occasion: row.occasion || '日常',
@@ -119,7 +119,7 @@
           id: p.user_id,
           name: p.display_name || '穿搭者',
           handle: p.handle || '@user',
-          avatar: p.avatar_url || 'https://i.pravatar.cc/100?img=5',
+          avatar: p.avatar_url || (global.OOTDAssets ? global.OOTDAssets.avatarFor(p.display_name || p.user_id || 'user') : ''),
           bio: p.bio || '分享我的穿搭日常',
           style: p.style || '日常',
           city: p.city || '',
@@ -203,7 +203,7 @@
   }
 
   const RATIOS = ['4 / 5', '3 / 4', '1 / 1', '2 / 3', '4 / 5', '3 / 4', '3 / 4', '1 / 1', '4 / 5', '2 / 3'];
-  const PLACEHOLDER =
+  const PLACEHOLDER = (global.OOTDAssets && global.OOTDAssets.PLACEHOLDER) ||
     'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="100%" height="100%" fill="#eeece7"/><text x="50%" y="50%" fill="#b3aea5" font-family="Georgia,serif" font-size="54" text-anchor="middle" dominant-baseline="middle">OOTD.</text></svg>'
     );
@@ -248,12 +248,12 @@
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
 
-  // 图片加载失败回退：先换占位服务，再换本地 SVG
+  // 图片加载失败回退：直接用本地 SVG，不再请求任何外网
   global.imgFallback = function (el) {
     if (!el || el.dataset.fallbackDone) return;
     el.dataset.fallbackDone = '1';
-    el.onerror = function () { el.onerror = null; el.src = PLACEHOLDER; };
-    el.src = 'https://picsum.photos/seed/' + encodeURIComponent(el.alt || 'ootd') + '/800/1000';
+    el.onerror = null;
+    el.src = PLACEHOLDER;
   };
 
   /* ---------- 穿搭卡片 ---------- */
@@ -627,9 +627,7 @@
   }
 
   function avatarBySeed(seed) {
-    let sum = 0;
-    for (let i = 0; i < seed.length; i++) sum += seed.charCodeAt(i);
-    return 'https://i.pravatar.cc/100?img=' + (sum % 70 + 1);
+    return global.OOTDAssets ? global.OOTDAssets.avatarFor(seed) : '';
   }
 
   /* ---------- 本周热门单品：商品卡统一渲染（编辑精选 + 淘宝快照/官方实时） ---------- */
@@ -818,7 +816,7 @@
     id: 'cover',
     column: 'COVER STORY · 封面故事',
     title: '冬天的答案，是穿得「少」一点',
-    image: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1200&q=85',
+    image: 'images/unsplash/1487222477894-8943e31ef7b2.jpg',
     paragraphs: [
       '冬天最容易犯的错，是把「保暖」和「层层堆叠」划上等号。其实真正高级的冬季造型，往往只靠三件单品：一件有廓形的外套、一件质感好的内搭、一条合身的裤子。',
       '第一原则是让外层决定整体轮廓。茧型大衣、直筒风衣或利落的短夹克，选一件就够；内搭尽量贴身、颜色收敛，让视觉有松有紧。第二原则是颜色不超过三种，用同色系的深浅变化代替撞色。',
@@ -831,7 +829,7 @@
       column: '搭配圣经 / STYLE GUIDE',
       title: '叠穿，不是把衣服一件件套上去',
       excerpt: '从内搭到外套，讲清楚层次、比例与颜色的三个规则。',
-      image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85',
+      image: 'images/unsplash/1490481651871-ab68de25d43d.jpg',
       paragraphs: [
         '叠穿的核心是「露」。内搭比外套长一点、袖口露出一点、领口错开一点——这三分之一的露出，决定了整套造型有没有层次。',
         '比例上记住内紧外松：贴身针织配廓形外套，或宽松衬衫配短夹克。如果内外都松，人就容易被衣服吞掉。',
@@ -843,7 +841,7 @@
       column: '色彩报告 / COLOR REPORT',
       title: '高级灰的正确打开方式',
       excerpt: '把黑白灰穿得不无聊，关键在材质，而不在颜色。',
-      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85',
+      image: 'images/unsplash/1515886657613-9f3515b0c78f.jpg',
       paragraphs: [
         '同样是灰色，羊毛的哑光、丝质的微光、皮革的冷硬，呈现的气质完全不同。把「颜色」换成「材质」来思考，基础色也能层次分明。',
         '一套全灰造型里，至少安排一种带光泽的材质——真丝衬衫、缎面半裙或漆皮鞋，让光在身上停下来。',
@@ -855,7 +853,7 @@
       column: '单品档案 / THE ARCHIVE',
       title: '一件白衬衫的十种可能',
       excerpt: '从通勤到周末，衣橱里最被低估的那件基础款。',
-      image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=85',
+      image: 'images/unsplash/1509631179647-0177331693ae.jpg',
       paragraphs: [
         '白衬衫的厉害之处，是它既能正式也能松弛。扣到最上面一颗配西装裤，是会议室里的利落；敞着领口卷起袖子配牛仔裤，就是周末的随意。',
         '想穿得不一样，先从版型入手：oversize 适合叠穿，修身款适合塞进高腰裤。领口、袖口、下摆，三个细节决定气质。',

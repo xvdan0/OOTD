@@ -6,11 +6,11 @@
 (function (global) {
   'use strict';
 
-  /* ---------- 图片与头像 ---------- */
-  // Unsplash 图片，加载失败时由 app.js 统一回退到占位图
-  const img = (id, w) =>
-    `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w || 900}&q=80`;
-  const avatar = (n) => `https://i.pravatar.cc/100?img=${n}`;
+  /* ---------- 图片与头像（全部本地化，无外网依赖） ---------- */
+  // 图片已预下载到 images/unsplash/，w 参数保留兼容旧调用但不再影响路径
+  const A = global.OOTDAssets;
+  const img = (id, w) => A ? A.localImage(id) : `images/unsplash/${id}.jpg`;
+  const avatar = (n) => A ? A.avatarFor('user-' + n) : '';
 
   /* ---------- 筛选维度 ---------- */
   // 网站现有的全部风格；每一种风格对应一个基础社区 tag
