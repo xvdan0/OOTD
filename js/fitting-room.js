@@ -520,7 +520,7 @@
       '    <div><span class="eyebrow">VIRTUAL FITTING ROOM</span><h3 class="h3">3D 虚拟试衣间 <span class="fr-3dbadge">WEBGL</span></h3></div>' +
       '    <button type="button" class="modal-close" data-fr-close aria-label="关闭">×</button>' +
       '  </div>' +
-      '  <p class="fr-note">真 3D 试穿：青绿线框人台按你的身材比例实时生成，可用鼠标拖拽 360° 旋转、滚轮缩放；商家平面图的主色调会渲染成同色系织物，覆盖上衣 / 外套 / 裙装 / 下装 / 鞋履对应部位。</p>' +
+      '  <p class="fr-note">真 3D 试穿：真实感人体模特按你的身材比例实时生成，男款 / 女款分款，可用鼠标拖拽 360° 旋转、滚轮缩放；商家平面图的主色调会渲染成同色系织物，覆盖上衣 / 外套 / 裙装 / 下装 / 鞋履对应部位。</p>' +
       '  <div class="fr-main">' +
       '    <div class="fr-left">' +
       '      <div class="fr-stage" id="fr-stage"></div>' +
@@ -561,7 +561,7 @@
       '      </div>' +
       '    </div>' +
       '  </div>' +
-      '  <p class="fr-disclaimer">※ 身材数据仅用于本地/本人账号生成人台，不会公开；人台为程序化三维模型，非真实人体扫描，搭配效果仅供选品参考。若设备不支持 WebGL，会自动降级为平面线框示意。</p>' +
+      '  <p class="fr-disclaimer">※ 身材数据仅用于本地/本人账号生成人台，不会公开；人台为程序化三维模特，非真实人体扫描，搭配效果仅供选品参考。若设备不支持 WebGL，会自动降级为平面示意。</p>' +
       '</div>';
     document.body.appendChild(wrap);
     modal = wrap;
@@ -628,7 +628,7 @@
       } else if (tg) {
         hideClothes = !hideClothes;
         tg.classList.toggle('active', !hideClothes);
-        tg.textContent = hideClothes ? '线框' : '穿衣';
+        tg.textContent = hideClothes ? '素体' : '穿衣';
         renderAvatar();
       }
     });

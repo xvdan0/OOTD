@@ -1,9 +1,10 @@
 /* =============================================================
- * OOTD STUDIO — WebGL 3D 虚拟试衣引擎
- * 依赖本地 three.min.js（r128）。程序化生成人台，无需外部模型文件：
- *   - 躯干/腿用 LatheGeometry 旋转体，半径由身材参数驱动；线框即青绿网格
- *   - 手/脚/头用缩放几何体拼接；男女体型系数不同
- *   - 商家平面图作为纹理包裹到对应部位（上衣/外套/连衣裙/下装/鞋）
+ * OOTD STUDIO — WebGL 3D 虚拟试衣引擎（真实感人体模特）
+ * 依赖本地 three.min.js（r128）。程序化生成人体模特，无需外部模型文件：
+ *   - 躯干/四肢用 LatheGeometry 旋转体，半径由身材参数驱动，实体肤色材质
+ *   - 头/颈/肩/手/脚用椭球拼接，含头发与极简五官，头身比接近真人
+ *   - 男女分款：肩宽、曲线、发型的基准系数不同
+ *   - 商家平面图提取主色，渲染成同色系织物覆盖上衣/外套/裙/下装/鞋
  *   - 鼠标拖拽或按钮旋转，角度与缩放由外部保存
  * WebGL 不可用或 three 未加载时 supported() 返回 false，调用方回退 SVG。
  * ============================================================= */
@@ -17,7 +18,17 @@
   }
 
   const U = 100;              // 100 SVG px = 1 three.js 世界单位
-  const TEAL = 0x6fe6c8;
+
+  // 真实感调色：暖肤色 / 深棕发 / 深灰鞋 / 米白展台
+  const C = {
+    skin: 0xe0b99a,
+    hair: 0x352722,
+    eye: 0x241a17,
+    lip: 0xb87369,
+    shoe: 0x4b4139,
+    stage: 0xefeae1,
+    ring: 0xc9bfae
+  };
 
   function supported() {
     try {
@@ -33,7 +44,7 @@
   const DRESS_CATS = ['连衣裙'];
   const BOTTOM_CATS = ['下装'];
 
-  /* 身材参数 → 人体各部位轮廓（沿用 SVG 版 geom 的系数，保证两版观感一致） */
+  /* 身材参数 → 人体各部位轮廓（像素坐标，2D 版同源；头身比调至接近真人） */
   function geom(p) {
     const male = p.gender === '男';
     const Hpx = 620 * (p.height / 165);
@@ -43,27 +54,41 @@
     const legDelta = (p.leg - legBase) * 0.0016;
     const crotchR = Math.max(0.49, Math.min(0.62, (male ? 0.545 : 0.56) - legDelta));
     const k = male
-      ? { shoulder: 2.02, neck: 20, bust: 0.80, waist: 0.83, hip: 0.64, head: 29, arm: 15 }
-      : { shoulder: 1.85, neck: 15, bust: 0.77, waist: 0.72, hip: 0.70, head: 27, arm: 12 };
+      ? { shoulder: 2.18, neck: 16, bust: 0.84, waist: 0.86, hip: 0.68, head: 40, arm: 16 }
+      : { shoulder: 2.02, neck: 13, bust: 0.80, waist: 0.74, hip: 0.72, head: 38, arm: 13 };
     const y = function (r) { return top + r * Hpx; };
     const hipW = p.hip * k.hip;
     const g = {
       male: male, Hpx: Hpx, top: top, footY: footY, cx: 200,
       y3: function (y2d) { return (footY - y2d) / U; },
       headHW: k.head * (p.height / 165), neckHW: k.neck, k: k,
-      neckY: y(male ? 0.145 : 0.135), shoulderY: y(male ? 0.245 : 0.235),
+      neckY: y(male ? 0.15 : 0.14),
+      shoulderY: y(male ? 0.245 : 0.235),
       bustY: y(0.315), waistY: y(male ? 0.395 : 0.415),
       hipY: y(male ? 0.50 : 0.515), crotchY: y(crotchR),
       kneeY: y(0.75), ankleY: y(0.975), footY2: y(1.0),
       shoulderW: p.shoulder * k.shoulder, bustW: p.bust * k.bust,
       waistW: p.waist * k.waist, hipW: hipW,
-      thighW: hipW * (male ? 0.46 : 0.42),
-      kneeW: hipW * (male ? 0.30 : 0.26),
-      ankleW: hipW * (male ? 0.17 : 0.15)
+      thighW: hipW * (male ? 0.48 : 0.45),
+      kneeW: hipW * (male ? 0.32 : 0.29),
+      ankleW: hipW * (male ? 0.18 : 0.16)
     };
     g.centerY = g.y3((top + footY) / 2);
     g.totalH = Hpx / U;
     return g;
+  }
+
+  // 腿的轮廓：加大腿根、收膝、小腿肚微隆、收踝，更接近真人腿型
+  function legPts(g) {
+    const calfW = g.kneeW * 1.12;
+    return [
+      [g.crotchY - g.Hpx * 0.02, g.hipW * 0.42],
+      [g.crotchY + g.Hpx * 0.10, g.thighW],
+      [g.kneeY, g.kneeW],
+      [g.kneeY + (g.ankleY - g.kneeY) * 0.34, calfW],
+      [g.ankleY, g.ankleW],
+      [g.footY2 - 2, g.ankleW * 0.92]
+    ];
   }
 
   // 把 [y2d, 半宽] 点列插值成 LatheGeometry 需要的 Vector2（半径, y3），按高度升序
@@ -87,36 +112,30 @@
     return arr;
   }
 
-  // 躯干改为"平顶桶形"：顶端直接是肩宽，消除原先把脖子拉成尖锥的问题。
-  // 颈部由独立圆柱从上方插入，肩线自然衔接。
+  // 躯干：从颈根平滑过渡到肩峰、胸、腰、臀，去掉原"平顶桶"的方正感
   function torsoPts(g) {
+    const nr = g.neckHW * 1.2;
+    // 顶部从接近中心封顶，平滑过渡到肩峰：避免敞口圆环被照亮成"白色横条"
     return [
-      [g.shoulderY - g.Hpx * 0.012, g.shoulderW * 0.94],
-      [g.shoulderY, g.shoulderW],
-      [g.shoulderY + g.Hpx * 0.035, g.shoulderW * 0.97],
+      [g.shoulderY - g.Hpx * 0.085, 0.02],
+      [g.shoulderY - g.Hpx * 0.060, nr * 0.85],
+      [g.shoulderY - g.Hpx * 0.032, nr],
+      [g.shoulderY - g.Hpx * 0.006, g.shoulderW * 0.72],
+      [g.shoulderY + g.Hpx * 0.022, g.shoulderW],
+      [g.shoulderY + g.Hpx * 0.055, g.shoulderW * 0.93],
       [g.bustY, g.bustW],
       [g.waistY, g.waistW],
       [g.hipY, g.hipW],
-      [g.crotchY + g.Hpx * 0.02, g.hipW * 0.92]
+      [g.crotchY + g.Hpx * 0.025, g.hipW * 0.86]
     ];
   }
   function upperTorsoPts(g) {
     return [
-      [g.shoulderY - g.Hpx * 0.012, g.shoulderW * 0.94],
+      [g.shoulderY - g.Hpx * 0.012, g.shoulderW * 0.82],
       [g.shoulderY, g.shoulderW],
-      [g.shoulderY + g.Hpx * 0.035, g.shoulderW * 0.97],
-      [g.bustY, g.bustW * 1.02],
-      [g.waistY + g.Hpx * 0.03, g.waistW * 1.04]
-    ];
-  }
-  function legPts(g) {
-    // 顶端上插到髋部内部（crotchY - 2%身高），确保与躯干重叠、不露缝
-    return [
-      [g.crotchY - g.Hpx * 0.02, g.hipW * 0.42],
-      [g.crotchY + g.Hpx * 0.10, g.thighW],
-      [g.kneeY, g.kneeW],
-      [g.ankleY, g.ankleW],
-      [g.footY2 - 2, g.ankleW * 0.92]
+      [g.shoulderY + g.Hpx * 0.04, g.shoulderW * 0.95],
+      [g.bustY, g.bustW * 1.03],
+      [g.waistY + g.Hpx * 0.03, g.waistW * 1.05]
     ];
   }
   function dressPts(g) {
@@ -137,156 +156,224 @@
       if (o.geometry) o.geometry.dispose();
       if (o.material) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
-        mats.forEach(function (m) {
-          if (m.map) m.map.dispose();
-          m.dispose();
-        });
+        mats.forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
       }
     });
     while (group.children.length) group.remove(group.children[0]);
   }
 
-  /* -------- 身体：实体 + 线框叠加，形成青绿发光网格人台 -------- */
-  function addBodyPart(parent, points, pos, opts) {
-    opts = opts || {};
-    pos = pos || new T.Vector3();
-    const geo = new T.LatheGeometry(points, opts.segments || 18);
-    if (opts.rotZ) geo.rotateZ(opts.rotZ);
-    const solidMat = new T.MeshPhongMaterial({
-      color: 0x0d2b27, emissive: 0x04120f, shininess: 24,
-      transparent: true, opacity: 0.62, side: T.DoubleSide,
-      depthWrite: true
+  /* -------- 材质工厂 -------- */
+  function skinMat() {
+    return new T.MeshPhongMaterial({
+      color: C.skin, shininess: 6, specular: 0x0a0806, side: T.DoubleSide
     });
-    const wireMat = new T.MeshBasicMaterial({
-      color: TEAL, wireframe: true, transparent: true, opacity: 0.34,
-      side: T.DoubleSide, depthWrite: false
+  }
+  function solidMat(color, shininess, specular) {
+    return new T.MeshPhongMaterial({
+      color: color, shininess: shininess == null ? 14 : shininess,
+      specular: specular == null ? 0x222222 : specular, side: T.DoubleSide
     });
-    const solid = new T.Mesh(geo, solidMat);
-    const wire = new T.Mesh(geo, wireMat);
-    solid.position.copy(pos);
-    wire.position.copy(pos);
-    parent.add(solid);
-    parent.add(wire);
-    return solid;
   }
 
-  function addEllipsoid(parent, radius, sx, sy, sz, pos, rotZ) {
-    const geo = new T.SphereGeometry(radius, 18, 14);
+  /* -------- 实体部件 -------- */
+  function addLathePart(parent, points, pos, opts) {
+    opts = opts || {};
+    const geo = new T.LatheGeometry(points, opts.segments || 24);
+    // 真人躯干/四肢横截面是椭圆（前后薄、左右宽），压扁 Z 消除"圆桶感"
+    if (opts.depth && opts.depth !== 1) geo.scale(1, 1, opts.depth);
+    if (opts.rotZ) geo.rotateZ(opts.rotZ);
+    const mesh = new T.Mesh(geo, opts.material || skinMat());
+    if (pos) mesh.position.copy(pos);
+    parent.add(mesh);
+    return mesh;
+  }
+  function addEllipsoid(parent, radius, sx, sy, sz, pos, material, rotZ) {
+    const geo = new T.SphereGeometry(radius, 24, 18);
     geo.scale(sx, sy, sz);
     if (rotZ) geo.rotateZ(rotZ);
-    const solid = new T.Mesh(geo, new T.MeshPhongMaterial({
-      color: 0x0d2b27, emissive: 0x04120f, shininess: 24,
-      transparent: true, opacity: 0.62, side: T.DoubleSide
-    }));
-    const wire = new T.Mesh(geo, new T.MeshBasicMaterial({
-      color: TEAL, wireframe: true, transparent: true, opacity: 0.34,
-      side: T.DoubleSide, depthWrite: false
-    }));
-    solid.position.copy(pos); wire.position.copy(pos);
-    parent.add(solid); parent.add(wire);
+    const mesh = new T.Mesh(geo, material || skinMat());
+    if (pos) mesh.position.copy(pos);
+    parent.add(mesh);
+    return mesh;
   }
 
-  function buildBody(parent, g) {
-    // 躯干
-    addBodyPart(parent, lathePoints(g, torsoPts(g), 20), new T.Vector3(0, 0, 0));
-    // 双腿（左右各一条旋转体，中心偏移到髋部两侧）
-    const legOff = g.hipW * 0.46 / U;
+  /* -------- 头部：椭球脸 + 头发 + 极简五官 -------- */
+  function buildHead(parent, g) {
+    const hr = g.headHW / U;
+    const headCy = g.y3(g.shoulderY - hr * U * 1.5); // 头中心比肩线高约 1.5 个头半径
+    const skin = skinMat();
+
+    // 脸型（女款略窄长，男款略方）
+    addEllipsoid(parent, hr, g.male ? 1.0 : 0.94, 1.22, 1.0,
+      new T.Vector3(0, headCy, 0), skin);
+    // 耳
+    [-1, 1].forEach(function (s) {
+      addEllipsoid(parent, hr * 0.15, 0.7, 1.15, 0.6,
+        new T.Vector3(s * hr * 0.94, headCy - hr * 0.05, 0), skin);
+    });
+
+    // 头发：顶发罩 + 后脑，女款加两侧长发到肩
+    const hair = solidMat(C.hair, 30, 0x110c0a);
+    const capGeo = new T.SphereGeometry(hr * 1.04, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.42);
+    capGeo.scale(1.0, 1.2, 1.04);
+    const cap = new T.Mesh(capGeo, hair);
+    cap.position.set(0, headCy + hr * 0.06, -hr * 0.02);
+    parent.add(cap);
+    addEllipsoid(parent, hr * 0.92, 0.98, 1.12, 0.62,
+      new T.Vector3(0, headCy + hr * 0.04, -hr * 0.5), hair);
+    if (!g.male) {
+      [-1, 1].forEach(function (s) {
+        addEllipsoid(parent, hr * 0.5, 0.72, 1.8, 0.78,
+          new T.Vector3(s * hr * 0.8, headCy - hr * 1.0, -hr * 0.18), hair);
+      });
+    }
+
+    // 五官（正面朝 +z，与相机同向）
+    const eye = solidMat(C.eye, 60, 0x554444);
+    [-1, 1].forEach(function (s) {
+      addEllipsoid(parent, hr * 0.13, 1.0, 0.55, 0.5,
+        new T.Vector3(s * hr * 0.34, headCy + hr * 0.16, hr * 0.99), eye);
+    });
+    addEllipsoid(parent, hr * 0.10, 0.8, 1.3, 1.0,
+      new T.Vector3(0, headCy - hr * 0.10, hr * 1.05), skin);
+    addEllipsoid(parent, hr * 0.20, 1.0, 0.32, 0.4,
+      new T.Vector3(0, headCy - hr * 0.40, hr * 0.96),
+      solidMat(C.lip, 24, 0x331a18));
+  }
+
+  /* -------- 身体：躯干 / 肩 / 颈 / 头 / 手臂 / 腿 / 鞋 -------- */
+  function buildBody(parent, g, hideBust) {
+    const skin = skinMat();
+    const male = g.male;
+    // 真人躯干前后薄、左右宽：Lathe 圆截面压扁 Z 成椭圆
+    const torsoDepth = male ? 0.60 : 0.56;
+    const limbDepth = 0.82;
+
+    // 躯干（椭圆截面）
+    addLathePart(parent, lathePoints(g, torsoPts(g), 14), null,
+      { material: skin, segments: 32, depth: torsoDepth });
+
+    // 胸部：女款两个扁椭球塑造自然胸型（贴合躯干、不过度前突）；男款平坦胸廓不加凸起
+    const bustR = g.bustW / U;
+    const bustY = g.y3(g.bustY);
+    if (!male && !hideBust) {
+      const bustZ = bustR * torsoDepth * 0.72;
+      [-1, 1].forEach(function (s) {
+        // 球体大部分嵌入躯干，只露出柔和弧面，避免"两个球贴上去"的观感
+        addEllipsoid(parent, bustR * 0.5, 1.05, 0.95, 0.52,
+          new T.Vector3(s * bustR * 0.42, bustY - 0.03, bustZ - 0.09), skin);
+      });
+    }
+    // 臀部：补足后侧柔和曲线
+    const hipR = g.hipW / U;
+    addEllipsoid(parent, hipR * 0.96, 1.0, 0.6, male ? 0.58 : 0.66,
+      new T.Vector3(0, g.y3(g.hipY), -hipR * torsoDepth * 0.26), skin);
+
+    // 肩：躯干轮廓已含肩峰，不再叠加肩球，避免"垫肩"外观
+
+    // 双腿：椭圆截面 + 大腿/膝/小腿肚曲线
+    const legOff = g.hipW * 0.44 / U;
     const legGeoPts = lathePoints(g, legPts(g), 12);
-    addBodyPart(parent, legGeoPts, new T.Vector3(-legOff, 0, 0));
-    addBodyPart(parent, legGeoPts, new T.Vector3(legOff, 0, 0));
-    // 手臂：斜向锥台。几何以自身中心建模，再整体平移到肩-髋之间的高度
-    const armTop = g.shoulderY + 4;
-    const armBot = g.hipY + g.Hpx * 0.06;
+    [-1, 1].forEach(function (s) {
+      addLathePart(parent, legGeoPts, new T.Vector3(s * legOff, 0, 0),
+        { material: skin, segments: 24, depth: limbDepth });
+    });
+
+    // 手臂：上臂粗、肘收、腕细，自然下垂并略向外张
+    const armTop = g.shoulderY + g.Hpx * 0.012;
+    const armBot = g.hipY + g.Hpx * 0.08;
     const armH = (armBot - armTop) / U;
     const armR = g.k.arm / U;
-    const armX = (g.shoulderW - 2) / U + armR * 0.5;
+    const armX = g.shoulderW / U + armR * 0.42;
     const armY = g.y3((armTop + armBot) / 2);
     const armPts = [
-      new T.Vector2(armR * 0.72, -armH / 2),
-      new T.Vector2(armR, 0),
-      new T.Vector2(armR * 0.86, armH / 2)
+      new T.Vector2(armR * 0.78, -armH / 2),
+      new T.Vector2(armR * 1.06, -armH * 0.30),
+      new T.Vector2(armR * 0.88, armH * 0.10),
+      new T.Vector2(armR * 0.72, armH / 2)
     ];
-    addBodyPart(parent, armPts, new T.Vector3(-armX, armY, 0), { rotZ: -0.07 });
-    addBodyPart(parent, armPts, new T.Vector3(armX, armY, 0), { rotZ: 0.07 });
-    // 手掌：手臂末端小椭球，避免"断臂"
-    const handR = armR * 0.85;
-    const handY = g.y3(armBot - handR * U * 0.5);
-    addEllipsoid(parent, handR, 0.9, 1.25, 0.6, new T.Vector3(-armX, handY, 0));
-    addEllipsoid(parent, handR, 0.9, 1.25, 0.6, new T.Vector3(armX, handY, 0));
-    // 头与颈：颈从肩线顶面上方短距离伸出，头部下沿嵌入颈顶
+    [-1, 1].forEach(function (s) {
+      addLathePart(parent, armPts, new T.Vector3(s * armX, armY, 0),
+        { material: skin, segments: 18, depth: limbDepth, rotZ: s * 0.06 });
+    });
+    // 手掌
+    const handR = armR * 0.92;
+    const handY = g.y3(armBot - handR * U * 0.4);
+    [-1, 1].forEach(function (s) {
+      addEllipsoid(parent, handR, 0.82, 1.35, 0.58,
+        new T.Vector3(s * armX, handY, 0), skin);
+    });
+
+    // 颈：从肩顶伸入头部下沿
     const headR = g.headHW / U;
-    const headCy2 = g.shoulderY - headR * U * 1.95; // 头中心：露出适度颈部
-    const headCy = g.y3(headCy2);
-    addEllipsoid(parent, headR, 0.94, 1.15, 0.92, new T.Vector3(0, headCy, 0));
-    // 颈：从肩顶延伸到头部下沿，加粗以承接头部不留缝
-    const neckTopY2 = headCy2 + headR * U * 0.92; // 伸入头部下沿内部
-    const neckBotY2 = g.shoulderY + g.Hpx * 0.01; // 肩顶稍下方，插入躯干
-    const neckH = Math.max(0.08, (neckTopY2 - neckBotY2) / U);
-    const neckCy = g.y3((neckTopY2 + neckBotY2) / 2);
-    const neckGeo = new T.CylinderGeometry(g.neckHW / U * 1.25, g.neckHW / U * 1.45, neckH, 18, 5);
-    const neck = new T.Mesh(neckGeo, new T.MeshPhongMaterial({
-      color: 0x0d2b27, emissive: 0x04120f, transparent: true, opacity: 0.62, side: T.DoubleSide
-    }));
-    neck.position.y = neckCy;
+    const headCy2 = g.shoulderY - headR * U * 1.5;
+    const neckTop = headCy2 + headR * U * 0.9;
+    const neckBot = g.shoulderY + g.Hpx * 0.012;
+    const neckH = Math.max(0.08, (neckTop - neckBot) / U);
+    const neck = new T.Mesh(
+      new T.CylinderGeometry(g.neckHW / U * 0.95, g.neckHW / U * 1.15, neckH, 20, 1),
+      skin);
+    neck.position.y = g.y3((neckTop + neckBot) / 2);
     parent.add(neck);
-    const neckWire = new T.Mesh(neckGeo, new T.MeshBasicMaterial({
-      color: TEAL, wireframe: true, transparent: true, opacity: 0.34, depthWrite: false
-    }));
-    neckWire.position.y = neckCy;
-    parent.add(neckWire);
-    // 脚：明显前移的椭球，脚尖朝前（+z），正面也能看到脚型
+
+    // 头（含头发五官）
+    buildHead(parent, g);
+
+    // 鞋：前伸的椭球，深灰鞋面
     const footR = g.ankleW / U;
-    const footY = g.y3(g.footY2 - footR * U * 0.62);
-    const footLen = footR * 3.4;
-    addEllipsoid(parent, footR * 2.0, 0.85, 0.72, 2.4,
-      new T.Vector3(-legOff, footY, footLen * 0.5));
-    addEllipsoid(parent, footR * 2.0, 0.85, 0.72, 2.4,
-      new T.Vector3(legOff, footY, footLen * 0.5));
+    const footY = g.y3(g.footY2 - footR * U * 0.9);
+    const footLen = footR * 3.0;
+    const shoe = solidMat(C.shoe, 26, 0x1a1614);
+    [-1, 1].forEach(function (s) {
+      addEllipsoid(parent, footR * 1.9, 0.85, 0.65, 2.3,
+        new T.Vector3(s * legOff, footY, footLen * 0.55), shoe);
+    });
   }
 
-  /* -------- 衣物：平面图作为纹理包裹到身体曲面 -------- */
+  /* -------- 衣物：平面图主色 → 同色系织物，覆盖对应部位 -------- */
   function buildGarment(parent, g, item) {
     const cat = item.category || '';
-    let pts = null, inflate = 1.06, xOff = 0, seg = 22;
+    let pts = null, inflate = 1.06, seg = 24;
     if (TOP_CATS.indexOf(cat) > -1) pts = upperTorsoPts(g);
-    else if (COAT_CATS.indexOf(cat) > -1) { pts = torsoPts(g); inflate = 1.09; }
-    else if (DRESS_CATS.indexOf(cat) > -1) { pts = dressPts(g); inflate = 1.04; }
-    else if (BOTTOM_CATS.indexOf(cat) > -1) { pts = legPts(g); inflate = 1.08; seg = 16; }
+    else if (COAT_CATS.indexOf(cat) > -1) { pts = torsoPts(g); inflate = 1.10; }
+    else if (DRESS_CATS.indexOf(cat) > -1) { pts = dressPts(g); inflate = 1.05; }
+    else if (BOTTOM_CATS.indexOf(cat) > -1) { pts = legPts(g); inflate = 1.09; seg = 18; }
     else if (SHOE_CATS.indexOf(cat) > -1) {
-      // 鞋：小椭球贴纹理，左右各一只
       const src = item._img || item.flatImage || '';
-      const footR = g.ankleW / U * 1.7;
-      const legOff = g.hipW * 0.46 / U;
+      const footR = g.ankleW / U * 2.05;
+      const legOff = g.hipW * 0.44 / U;
       [-1, 1].forEach(function (side) {
-        const geo = new T.SphereGeometry(footR, 14, 10);
-        geo.scale(0.9, 0.55, 1.7);
-        applyTexture(geo, src, new T.Vector3(side * legOff, g.y3(g.footY2 - 8), footR * 0.9), parent, '鞋履');
+        const geo = new T.SphereGeometry(footR, 18, 12);
+        geo.scale(0.9, 0.65, 2.2);
+        applyFabric(geo, src, new T.Vector3(side * legOff, g.y3(g.footY2 - 9), footR * 0.9), parent, '鞋履');
       });
       return;
-    } else return; // 配饰沿用 SVG 示意，不在 3D 中重复
+    } else return; // 配饰沿用 2D 示意，不在 3D 中重复
 
     const src = item._img || item.flatImage || '';
+    const torsoDepth = g.male ? 0.60 : 0.56;
     if (BOTTOM_CATS.indexOf(cat) > -1) {
-      const legOff = g.hipW * 0.46 / U;
+      const legOff = g.hipW * 0.44 / U;
       [-1, 1].forEach(function (side) {
         const geo = new T.LatheGeometry(lathePoints(g, pts, 12, inflate), seg);
-        applyTexture(geo, src, new T.Vector3(side * legOff, 0, 0), parent, cat);
+        geo.scale(1, 1, 0.82);
+        applyFabric(geo, src, new T.Vector3(side * legOff, 0, 0), parent, cat);
       });
     } else {
       const geo = new T.LatheGeometry(lathePoints(g, pts, 13, inflate), seg);
-      applyTexture(geo, src, new T.Vector3(0, 0, 0), parent, cat);
+      geo.scale(1, 1, torsoDepth + 0.02); // 略比身体宽松
+      applyFabric(geo, src, new T.Vector3(0, 0, 0), parent, cat);
     }
   }
 
-  // 布料基础色板（按类别给一个和谐的默认色）
+  // 布料默认色板（和谐中性色）
   const FABRIC_COLORS = {
-    '上衣': 0xc7d8d2, '外套': 0x9db5ae, '连衣裙': 0xd8c9c0,
-    '下装': 0x93a9a4, '鞋履': 0x6f7f7a
+    '上衣': 0xd9d2c6, '外套': 0xb9b3a6, '连衣裙': 0xd9c4bc,
+    '下装': 0x8d8f8c, '鞋履': 0x5a5049
   };
-  function fabricColor(cat) { return FABRIC_COLORS[cat] != null ? FABRIC_COLORS[cat] : 0xb8ccc5; }
+  function fabricColor(cat) { return FABRIC_COLORS[cat] != null ? FABRIC_COLORS[cat] : 0xc9c2b6; }
 
-  // 从图片提取主色调：用 canvas 采样缩小图，取平均色并提亮到织物观感。
-  // 不再把整张照片贴到圆柱上（必然扭曲），只取其颜色信息。
+  // 从图片提取主色：canvas 采样取平均，轻微提亮到织物观感；失败用默认色。
   function sampleFabricColor(src, fallback, cb) {
     if (!src) { cb(fallback); return; }
     const img = new Image();
@@ -300,17 +387,15 @@
         const d = ctx.getImageData(0, 0, 24, 24).data;
         let r = 0, g = 0, b = 0, n = 0;
         for (let i = 0; i < d.length; i += 4) {
-          // 跳过接近纯白/纯黑的背景像素
           const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-          if (lum > 245 || lum < 12) continue;
+          if (lum > 245 || lum < 12) continue; // 跳过纯白/纯黑背景
           r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
         }
         if (n < 10) { cb(fallback); return; }
         r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
-        // 向青绿织物色调靠拢，保证与线框人台同一美学体系
-        r = Math.round(r * 0.55 + 0x8f * 0.45);
-        g = Math.round(g * 0.55 + 0xb9 * 0.45);
-        b = Math.round(b * 0.55 + 0xad * 0.45);
+        r = Math.round(r * 0.86 + 235 * 0.14);
+        g = Math.round(g * 0.86 + 235 * 0.14);
+        b = Math.round(b * 0.86 + 235 * 0.14);
         cb((r << 16) | (g << 8) | b);
       } catch (e) { cb(fallback); }
     };
@@ -318,21 +403,14 @@
     img.src = src;
   }
 
-  function applyTexture(geo, src, pos, parent, cat) {
+  function applyFabric(geo, src, pos, parent, cat) {
     const fallback = fabricColor(cat);
     const mat = new T.MeshPhongMaterial({
-      color: fallback, shininess: 10, transparent: true, opacity: 0.72,
-      side: T.DoubleSide, depthWrite: true
+      color: fallback, shininess: 8, specular: 0x111111, side: T.DoubleSide
     });
     const mesh = new T.Mesh(geo, mat);
     mesh.position.copy(pos);
     parent.add(mesh);
-    // 叠加一层稀疏线框，与人体线框呼应，强化"扫描试衣"感
-    const wire = new T.Mesh(geo, new T.MeshBasicMaterial({
-      color: TEAL, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false
-    }));
-    wire.position.copy(pos);
-    parent.add(wire);
     if (src) sampleFabricColor(src, fallback, function (col) { mat.color.setHex(col); });
   }
 
@@ -349,31 +427,38 @@
 
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(34, 1, 0.1, 100);
-    // 相机距离要能装下完整人台（约 6.2 单位高 × 1.12 缩放），留足上下边距
-    camera.position.set(0, 3.1, 11.2);
+    // 相机距离留足上下边距，完整容纳约 6.2 单位高的人体（缩放后 ~6.9）
+    camera.position.set(0, 3.1, 12);
 
-    scene.add(new T.AmbientLight(0x9fd9cc, 0.75));
-    const key = new T.DirectionalLight(0xffffff, 0.5);
-    key.position.set(3, 6, 5);
+    // 柔和影棚灯光：半球环境光 + 主光 + 补光 + 轮廓光（降低高光避免过曝）
+    scene.add(new T.HemisphereLight(0xffffff, 0xe6d9cb, 1.05));
+    const key = new T.DirectionalLight(0xfff6ec, 0.58);
+    key.position.set(4, 6, 7);
     scene.add(key);
-    const glow = new T.PointLight(TEAL, 0.7, 20);
-    glow.position.set(0, 3, 4);
-    scene.add(glow);
+    const fill = new T.DirectionalLight(0xffffff, 0.28);
+    fill.position.set(-5, 3, -4);
+    scene.add(fill);
+    const rim = new T.DirectionalLight(0xfff0e0, 0.22);
+    rim.position.set(0, 5, -6);
+    scene.add(rim);
 
-    // 地面网格 + 发光底座（不随人台旋转）
-    const grid = new T.GridHelper(14, 28, 0x2f7d6b, 0x1b3b36);
-    grid.position.y = -0.02;
-    scene.add(grid);
-    const baseMat = new T.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.16, side: T.DoubleSide });
-    const base = new T.Mesh(new T.CircleGeometry(1.5, 48), baseMat);
-    base.rotation.x = -Math.PI / 2;
-    base.position.y = -0.015;
-    scene.add(base);
-    const ring = new T.Mesh(new T.RingGeometry(1.2, 1.24, 64), new T.MeshBasicMaterial({
-      color: TEAL, transparent: true, opacity: 0.5, side: T.DoubleSide
-    }));
+    // 米白圆形展台 + 软阴影 + 细边（不随人台旋转）
+    const stage = new T.Mesh(new T.CircleGeometry(1.95, 64),
+      new T.MeshPhongMaterial({ color: C.stage, shininess: 6, side: T.DoubleSide }));
+    stage.rotation.x = -Math.PI / 2;
+    stage.position.y = -0.02;
+    scene.add(stage);
+    const shadow = new T.Mesh(new T.CircleGeometry(1.05, 48),
+      new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.12,
+        side: T.DoubleSide, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -0.01;
+    scene.add(shadow);
+    const ring = new T.Mesh(new T.RingGeometry(1.72, 1.76, 64),
+      new T.MeshBasicMaterial({ color: C.ring, transparent: true, opacity: 0.9,
+        side: T.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -0.01;
+    ring.position.y = 0;
     scene.add(ring);
 
     const root = new T.Group();
@@ -389,8 +474,6 @@
     let dragging = false, lastX = 0;
 
     function applyCenter() {
-      // 身体几何 y 在 [0, totalH]；下移到以身体中心为 0，由 root 上移抵消。
-      // 这样 root 的局部原点正好是身体中心，rotation.y 绕中心旋转不偏移。
       const c = g.centerY;
       bodyGroup.position.y = -c;
       clothGroup.position.y = -c;
@@ -398,9 +481,17 @@
       camera.position.y = c;
       camera.lookAt(0, c, 0);
     }
+    // 胸部是否被上身衣物覆盖（穿衣时隐藏胸球，避免穿模）
+    function bustCovered() {
+      if (!clothesVisible) return false;
+      return (items || []).some(function (it) {
+        const c = it.category || '';
+        return TOP_CATS.indexOf(c) > -1 || COAT_CATS.indexOf(c) > -1 || DRESS_CATS.indexOf(c) > -1;
+      });
+    }
     function rebuildBody() {
       disposeGroup(bodyGroup);
-      buildBody(bodyGroup, g);
+      buildBody(bodyGroup, g, bustCovered());
       applyCenter();
     }
     function rebuildClothes(list) {
@@ -428,7 +519,6 @@
       renderer.render(scene, camera);
     }
 
-    // 鼠标拖拽旋转（保留外部设置的初始角度）
     canvas.addEventListener('pointerdown', function (e) {
       dragging = true; lastX = e.clientX;
       canvas.setPointerCapture(e.pointerId);
@@ -468,17 +558,18 @@
     return {
       update: function (p, list) {
         g = geom(p);
+        items = list || [];
         rebuildBody();
-        rebuildClothes(list);
+        rebuildClothes(items);
         applyTransform();
       },
       setProfile: function (p) { g = geom(p); rebuildBody(); rebuildClothes(items); applyTransform(); },
-      setItems: function (list) { items = list; rebuildClothes(list); },
+      setItems: function (list) { items = list || []; rebuildBody(); rebuildClothes(items); },
       setAngle: function (deg) { angle = deg; applyTransform(); },
       getAngle: function () { return angle; },
       setScale: function (s) { scale = s; applyTransform(); },
       getScale: function () { return scale; },
-      setClothesVisible: function (b) { clothesVisible = !!b; rebuildClothes(items); },
+      setClothesVisible: function (b) { clothesVisible = !!b; rebuildBody(); rebuildClothes(items); },
       resize: resize,
       dispose: function () {
         running = false;
