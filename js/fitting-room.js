@@ -83,6 +83,8 @@
   let signedIn = false;
   let dirty = false;       // 身材是否被改动未保存
   let hideClothes = false; // 是否隐藏衣物，只看人台线框
+  let engine3D = null;     // WebGL 3D 引擎实例（不可用时为 null，回退 SVG）
+  let engineReady = false;
 
   /* ---------------- 几何：把身材参数换算成人台像素 ---------------- */
   function geom(p) {
@@ -373,6 +375,29 @@
   function renderAvatar() {
     const stage = $('#fr-stage', modal);
     if (!stage) return;
+    if (engine3D) {
+      // WebGL 3D：引擎自己管理画布，只在数据变化时更新
+      if (!engineReady) {
+        stage.innerHTML = '';
+        engine3D = global.OOTDFitting3D.mount(stage, profile, items, {
+          onAngle: function (deg) {
+            angle = deg; // 拖拽后回写，避免下次调节身材时角度被重置
+            $$('.fr-view-btn[data-fr-angle]', modal).forEach(function (b) { b.classList.remove('active'); });
+          }
+        });
+        engineReady = !!engine3D;
+      }
+      if (!engine3D) { renderSVG(stage); return; }
+      engine3D.update(profile, items);
+      engine3D.setClothesVisible(!hideClothes);
+      engine3D.setAngle(angle);
+      engine3D.setScale(scale);
+      return;
+    }
+    renderSVG(stage);
+  }
+
+  function renderSVG(stage) {
     const svg = bodySVG();
     stage.innerHTML =
       '<div class="fr-avatar-wrap" style="transform:perspective(1100px) rotateY(' + angle + 'deg) scale(' + scale + ')">' +
@@ -492,13 +517,14 @@
       '<div class="modal-backdrop" data-fr-close></div>' +
       '<div class="fr-panel">' +
       '  <div class="fr-top">' +
-      '    <div><span class="eyebrow">VIRTUAL FITTING ROOM</span><h3 class="h3">3D 虚拟试衣间</h3></div>' +
+      '    <div><span class="eyebrow">VIRTUAL FITTING ROOM</span><h3 class="h3">3D 虚拟试衣间 <span class="fr-3dbadge">WEBGL</span></h3></div>' +
       '    <button type="button" class="modal-close" data-fr-close aria-label="关闭">×</button>' +
       '  </div>' +
-      '  <p class="fr-note">虚拟试穿效果示意：线框人台按你的身材比例绘制，单品按款式贴合到对应部位，仅供搭配参考。</p>' +
+      '  <p class="fr-note">真 3D 试穿：青绿线框人台按你的身材比例实时生成，可用鼠标拖拽 360° 旋转、滚轮缩放；商家平面图会贴合到上衣 / 外套 / 裙装 / 下装 / 鞋履对应部位。</p>' +
       '  <div class="fr-main">' +
       '    <div class="fr-left">' +
       '      <div class="fr-stage" id="fr-stage"></div>' +
+      '      <p class="fr-drag-hint">按住人台拖动即可 360° 旋转 · 滚轮缩放</p>' +
       '      <div class="fr-viewbar">' +
       '        <button type="button" class="fr-view-btn" data-fr-angle="-40">左转</button>' +
       '        <button type="button" class="fr-view-btn active" data-fr-angle="0">正面</button>' +
@@ -535,7 +561,7 @@
       '      </div>' +
       '    </div>' +
       '  </div>' +
-      '  <p class="fr-disclaimer">※ 身材数据仅用于本地/本人账号生成人台示意，不会公开；这是课程演示功能，非真实三维人体扫描。</p>' +
+      '  <p class="fr-disclaimer">※ 身材数据仅用于本地/本人账号生成人台，不会公开；人台为程序化三维模型，非真实人体扫描，搭配效果仅供选品参考。若设备不支持 WebGL，会自动降级为平面线框示意。</p>' +
       '</div>';
     document.body.appendChild(wrap);
     modal = wrap;
@@ -640,6 +666,10 @@
     addToCartCb = typeof cartCb === 'function' ? cartCb : null;
     dirty = false;
     angle = 0; scale = 1.12;
+    // 有 WebGL 就用真 3D 引擎，否则回退 SVG 示意
+    const F3 = global.OOTDFitting3D;
+    engine3D = (F3 && typeof F3.supported === 'function' && F3.supported()) ? {} : null;
+    engineReady = false;
     const m = build();
     m.classList.add('open');
     document.body.classList.add('fr-open');
@@ -661,6 +691,11 @@
     if (!modal) return;
     modal.classList.remove('open');
     document.body.classList.remove('fr-open');
+    if (engine3D && typeof engine3D.dispose === 'function') {
+      engine3D.dispose();
+    }
+    engine3D = null;
+    engineReady = false;
   }
 
   // 全局委托：任意 [data-action="open-fitting"] 触发
