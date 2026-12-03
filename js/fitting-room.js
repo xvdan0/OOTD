@@ -94,19 +94,19 @@
     const y = function (r) { return top + r * H; };
     const legBase = male ? 96 : 88;
     const legDelta = (p.leg - legBase) * 0.0016; // 腿越长，裆部越高
-    const crotchR = Math.max(0.49, Math.min(0.62, (male ? 0.545 : 0.56) - legDelta));
-    // 男女体型系数：男性肩更宽厚、腰臀差小、头略大；女性腰细臀宽、曲线明显
+    const crotchR = Math.max(0.46, Math.min(0.56, (male ? 0.50 : 0.51) - legDelta));
+    // 写实比例（约 7 头身）：头缩小、肩线抬高、裆部抬高、腿修长，与 3D 引擎一致
     const k = male
-      ? { shoulder: 2.02, neck: 20, bust: 0.80, waist: 0.83, hip: 0.64, head: 29, arm: 15 }
-      : { shoulder: 1.85, neck: 15, bust: 0.77, waist: 0.72, hip: 0.70, head: 27, arm: 12 };
+      ? { shoulder: 2.02, neck: 19, bust: 0.80, waist: 0.80, hip: 0.64, head: 25, arm: 15 }
+      : { shoulder: 1.85, neck: 17, bust: 0.77, waist: 0.70, hip: 0.70, head: 24, arm: 12 };
     const hipW = p.hip * k.hip;
     return {
       male: male, cx: 200, top: top, H: H, y: y, crotchR: crotchR, k: k,
       headHW: k.head * (p.height / 165),
       neckHW: k.neck,
-      neckY: y(male ? 0.145 : 0.135), shoulderY: y(male ? 0.245 : 0.235), bustY: y(0.315),
-      waistY: y(male ? 0.395 : 0.415), hipY: y(male ? 0.50 : 0.515), crotchY: y(crotchR),
-      kneeY: y(0.75), ankleY: y(0.975), footY: y(1.0),
+      neckY: y(male ? 0.14 : 0.13), shoulderY: y(male ? 0.225 : 0.215), bustY: y(0.29),
+      waistY: y(male ? 0.375 : 0.39), hipY: y(male ? 0.47 : 0.48), crotchY: y(crotchR),
+      kneeY: y(0.73), ankleY: y(0.965), footY: y(1.0),
       shoulderW: p.shoulder * k.shoulder,
       bustW: p.bust * k.bust,
       waistW: p.waist * k.waist,
@@ -237,7 +237,7 @@
 
     // 手臂 path（男女粗细不同）
     const armTopY = g.shoulderY + 4;
-    const armBotY = g.hipY + g.H * 0.06;
+    const armBotY = g.hipY + g.H * 0.14;
     const armOut = g.k.arm + 6;
     const armL =
       'M ' + (g.cx - g.shoulderW + 2) + ' ' + armTopY +
@@ -250,8 +250,8 @@
       ' L ' + (g.cx + g.shoulderW - 8) + ' ' + armBotY +
       ' C ' + (g.cx + g.shoulderW - armOut) + ' ' + g.hipY + ' ' + (g.cx + g.shoulderW - armOut + 2) + ' ' + (g.shoulderY + g.H * 0.08) + ' ' + (g.cx + g.shoulderW - 10) + ' ' + armTopY + ' Z';
 
-    const headY = g.top + (g.neckY - g.top) * 0.44;
     const headRYN = g.headHW * (g.male ? 1.2 : 1.25);
+    const headY = g.top + headRYN; // 头顶贴合画布顶部，写实头身比
     const headRX = g.headHW.toFixed(1), headRY = headRYN.toFixed(1);
     const neckPath = 'M ' + (g.cx - g.neckHW) + ' ' + g.neckY + ' L ' + (g.cx + g.neckHW) + ' ' + g.neckY + ' L ' + (g.cx + g.neckHW) + ' ' + (g.neckY + 16) + ' L ' + (g.cx - g.neckHW) + ' ' + (g.neckY + 16) + ' Z';
     const torsoP = torsoPath(g, false);

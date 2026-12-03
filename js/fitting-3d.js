@@ -52,21 +52,23 @@
     const footY = top + Hpx;
     const legBase = male ? 96 : 88;
     const legDelta = (p.leg - legBase) * 0.0016;
-    const crotchR = Math.max(0.49, Math.min(0.62, (male ? 0.545 : 0.56) - legDelta));
+    // 参考图写实比例：裆部约在身高 50%，腿修长（原 56% 偏卡通）
+    const crotchR = Math.max(0.46, Math.min(0.56, (male ? 0.50 : 0.51) - legDelta));
+    // 头缩小到约 7 头身（原 38/40 → 32/34），肩线/腰线整体抬高
     const k = male
-      ? { shoulder: 2.18, neck: 16, bust: 0.84, waist: 0.86, hip: 0.68, head: 40, arm: 16 }
-      : { shoulder: 2.02, neck: 13, bust: 0.80, waist: 0.74, hip: 0.72, head: 38, arm: 13 };
+      ? { shoulder: 2.08, neck: 19, bust: 0.84, waist: 0.80, hip: 0.68, head: 34, arm: 16 }
+      : { shoulder: 2.02, neck: 17, bust: 0.77, waist: 0.70, hip: 0.70, head: 32, arm: 13 };
     const y = function (r) { return top + r * Hpx; };
     const hipW = p.hip * k.hip;
     const g = {
       male: male, Hpx: Hpx, top: top, footY: footY, cx: 200,
       y3: function (y2d) { return (footY - y2d) / U; },
       headHW: k.head * (p.height / 165), neckHW: k.neck, k: k,
-      neckY: y(male ? 0.15 : 0.14),
-      shoulderY: y(male ? 0.245 : 0.235),
-      bustY: y(0.315), waistY: y(male ? 0.395 : 0.415),
-      hipY: y(male ? 0.50 : 0.515), crotchY: y(crotchR),
-      kneeY: y(0.75), ankleY: y(0.975), footY2: y(1.0),
+      neckY: y(male ? 0.14 : 0.13),
+      shoulderY: y(male ? 0.225 : 0.215),
+      bustY: y(0.29), waistY: y(male ? 0.375 : 0.39),
+      hipY: y(male ? 0.47 : 0.48), crotchY: y(crotchR),
+      kneeY: y(0.73), ankleY: y(0.965), footY2: y(1.0),
       shoulderW: p.shoulder * k.shoulder, bustW: p.bust * k.bust,
       waistW: p.waist * k.waist, hipW: hipW,
       thighW: hipW * (male ? 0.48 : 0.45),
@@ -200,7 +202,7 @@
   /* -------- 头部：椭球脸 + 头发 + 极简五官 -------- */
   function buildHead(parent, g) {
     const hr = g.headHW / U;
-    const headCy = g.y3(g.shoulderY - hr * U * 1.5); // 头中心比肩线高约 1.5 个头半径
+    const headCy = g.y3(g.top + hr * U * 1.22); // 头顶贴合画布顶部，头中心下沉一个头半高
     const skin = skinMat();
 
     // 脸型（女款略窄长，男款略方）
@@ -246,7 +248,7 @@
     const skin = skinMat();
     const male = g.male;
     // 真人躯干前后薄、左右宽：Lathe 圆截面压扁 Z 成椭圆
-    const torsoDepth = male ? 0.60 : 0.56;
+    const torsoDepth = 0.56;
     const limbDepth = 0.82;
 
     // 躯干（椭圆截面）
@@ -279,12 +281,12 @@
         { material: skin, segments: 24, depth: limbDepth });
     });
 
-    // 手臂：上臂粗、肘收、腕细，自然下垂并略向外张
+    // 手臂：上臂粗、肘收、腕细，自然下垂至大腿中段，貼身不外张
     const armTop = g.shoulderY + g.Hpx * 0.012;
-    const armBot = g.hipY + g.Hpx * 0.08;
+    const armBot = g.hipY + g.Hpx * 0.14;
     const armH = (armBot - armTop) / U;
     const armR = g.k.arm / U;
-    const armX = g.shoulderW / U + armR * 0.42;
+    const armX = g.shoulderW / U + armR * 0.28;
     const armY = g.y3((armTop + armBot) / 2);
     const armPts = [
       new T.Vector2(armR * 0.78, -armH / 2),
@@ -294,7 +296,7 @@
     ];
     [-1, 1].forEach(function (s) {
       addLathePart(parent, armPts, new T.Vector3(s * armX, armY, 0),
-        { material: skin, segments: 18, depth: limbDepth, rotZ: s * 0.06 });
+        { material: skin, segments: 18, depth: limbDepth, rotZ: s * 0.02 });
     });
     // 手掌
     const handR = armR * 0.92;
@@ -304,11 +306,11 @@
         new T.Vector3(s * armX, handY, 0), skin);
     });
 
-    // 颈：从肩顶伸入头部下沿
+    // 颈：从肩顶伸入头部下沿（头位置按顶部定位，颈部短而自然）
     const headR = g.headHW / U;
-    const headCy2 = g.shoulderY - headR * U * 1.5;
-    const neckTop = headCy2 + headR * U * 0.9;
-    const neckBot = g.shoulderY + g.Hpx * 0.012;
+    const headCy2 = g.top + headR * U * 1.22;
+    const neckTop = headCy2 - headR * U * 0.2; // 深入头部中心区域，确保任何性别/身高下都不脱节
+    const neckBot = g.shoulderY + g.Hpx * 0.012; // 插入躯干肩顶
     const neckH = Math.max(0.08, (neckTop - neckBot) / U);
     const neck = new T.Mesh(
       new T.CylinderGeometry(g.neckHW / U * 0.95, g.neckHW / U * 1.15, neckH, 20, 1),
@@ -351,7 +353,7 @@
     } else return; // 配饰沿用 2D 示意，不在 3D 中重复
 
     const src = item._img || item.flatImage || '';
-    const torsoDepth = g.male ? 0.60 : 0.56;
+    const torsoDepth = 0.56;
     if (BOTTOM_CATS.indexOf(cat) > -1) {
       const legOff = g.hipW * 0.44 / U;
       [-1, 1].forEach(function (side) {
