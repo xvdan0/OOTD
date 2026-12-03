@@ -520,7 +520,7 @@
       '    <div><span class="eyebrow">VIRTUAL FITTING ROOM</span><h3 class="h3">3D 虚拟试衣间 <span class="fr-3dbadge">WEBGL</span></h3></div>' +
       '    <button type="button" class="modal-close" data-fr-close aria-label="关闭">×</button>' +
       '  </div>' +
-      '  <p class="fr-note">真 3D 试穿：青绿线框人台按你的身材比例实时生成，可用鼠标拖拽 360° 旋转、滚轮缩放；商家平面图会贴合到上衣 / 外套 / 裙装 / 下装 / 鞋履对应部位。</p>' +
+      '  <p class="fr-note">真 3D 试穿：青绿线框人台按你的身材比例实时生成，可用鼠标拖拽 360° 旋转、滚轮缩放；商家平面图的主色调会渲染成同色系织物，覆盖上衣 / 外套 / 裙装 / 下装 / 鞋履对应部位。</p>' +
       '  <div class="fr-main">' +
       '    <div class="fr-left">' +
       '      <div class="fr-stage" id="fr-stage"></div>' +
