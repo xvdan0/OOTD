@@ -147,6 +147,11 @@ button { cursor: pointer; }
 .icon-btn:hover { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 .icon-btn svg { width: 17px; height: 17px; }
 .nav-toggle { display: none; }
+/* GitHub 项目说明入口：导航栏 + 页脚 */
+.github-link { gap: 7px; border-color: var(--ink); background: transparent; color: var(--ink); white-space: nowrap; }
+.github-link svg { width: 16px; height: 16px; flex: none; }
+.github-link:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); transform: none; }
+.footer-src-link { color: var(--accent); }
 .nav-user-slot { display: inline-flex; align-items: center; }
 .nav-user-chip { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--serif); font-size: 17px; overflow: hidden; border: 1px solid var(--line); }
 .nav-user-chip img { width: 100%; height: 100%; object-fit: cover; }
@@ -663,6 +668,8 @@ button { cursor: pointer; }
   .nav-link.active::after { display: none; }
   .nav-toggle { display: grid; }
   .nav-actions .icon-btn:first-child { display: none; }
+  .github-link { padding: 0 11px; min-height: 36px; }
+  .github-link-label { display: none; }
   .modal-panel { grid-template-columns: 1fr; max-height: 94dvh; }
   .modal-media { min-height: 280px; max-height: 42vh; }
   .modal-media img { min-height: 280px; max-height: 42vh; }
