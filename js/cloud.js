@@ -14,7 +14,7 @@
     publishableKey: 'wbpk_KE2Y29GDMAmPely3eQqRY7_wf8HeeJUmSF5MT0VJzmVblrhJZCZYA7w'
   };
 
-  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js';
+  const SDK_URL = 'lib/index.global.js';
 
   let cloud = null;
 
