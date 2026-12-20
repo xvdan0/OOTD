@@ -1,6 +1,7 @@
 /* =============================================================
  * OOTD STUDIO — 我的衣柜 + AI 搭配建议
- * 衣柜照片存私有存储；AI 只读取单品元信息，结合城市气候与季节生成搭配
+ * 衣柜照片存私有存储；AI 只读取单品元信息，
+ * 结合所选城市的当天实时气温、场景与风格生成搭配
  * ============================================================= */
 (function (global) {
   'use strict';
@@ -23,6 +24,8 @@
   let demoMode = false;
   let activeZone = '服装';
   let activeSeason = '全部';
+  let weather = null;
+  let weatherCtrl = null;
   let urlMap = {};
   const selectedIds = new Set();
   const MIN_AI_GAP = 8000; // 简单限流，避免连续触发消耗额度
@@ -35,6 +38,56 @@
     { name: '化妆台', icon: '✦', cats: ['底妆', '口红', '眼妆', '香水', '护肤'] }
   ];
   const CATEGORIES = ZONES.reduce(function (all, z) { return all.concat(z.cats); }, []).concat(['未分类']);
+
+  /* 场景：影响单品类型偏好与穿法提示 */
+  const SCENES = {
+    '日常通勤': { brief: '干净利落、便于活动，适合上班与日常出行', cats: ['上衣', '下装', '外套', '鞋履', '单鞋', '包袋', '配饰'], avoid: ['凉鞋', '运动鞋'], tip: '外套敞开穿，露出内搭腰线，通勤也更利落。' },
+    '约会聚餐': { brief: '注重质感与细节，配色柔和、有记忆点', cats: ['上衣', '连衣裙', '下装', '外套', '单鞋', '高跟鞋', '项链', '耳环', '包袋'], avoid: ['运动鞋'], tip: '用一件首饰或包袋呼应整体配色，细节比堆数量更出彩。' },
+    '户外运动': { brief: '活动方便、透气耐磨，适合走路与运动', cats: ['上衣', '下装', '外套', '运动鞋', '靴子'], avoid: ['高跟鞋', '单鞋', '凉鞋'], tip: '鞋履优先舒适防滑，外层选方便穿脱的轻薄款。' },
+    '旅行出游': { brief: '轻便好走、方便叠穿应对早晚温差', cats: ['上衣', '下装', '外套', '运动鞋', '靴子', '包袋'], avoid: ['高跟鞋'], tip: '外层好穿脱，早晚温差靠叠穿解决，鞋要能走长路。' },
+    '校园上课': { brief: '舒适减龄、轻松好活动', cats: ['上衣', '下装', '外套', '运动鞋', '包袋'], avoid: ['高跟鞋'], tip: '包袋与鞋履选同色系，整体更清爽。' },
+    '正式场合': { brief: '线条挺括、配色克制，重视版型与质感', cats: ['上衣', '下装', '外套', '单鞋', '高跟鞋', '包袋', '项链'], avoid: ['运动鞋', '凉鞋'], tip: '全身颜色控制在三种以内，用面料质感撑起正式感。' },
+    '居家休闲': { brief: '宽松柔软、以舒适为第一优先', cats: ['上衣', '下装', '连衣裙', '运动鞋', '单鞋'], avoid: ['高跟鞋'], tip: '选松弛版型，配一双好走的鞋，放松但不邋遢。' }
+  };
+
+  /* 温度带：决定穿衣厚度与层次 */
+  const TEMP_BANDS = [
+    { max: 0, key: 'freezing', label: '严寒', layers: 2, tip: '优先厚羽绒或大衣与保暖内层，注意护住脖颈与手脚。' },
+    { max: 9, key: 'cold', label: '寒冷', layers: 2, tip: '厚外套配针织或高领，下装选厚面料，鞋履注意保暖。' },
+    { max: 16, key: 'cool', label: '微凉', layers: 1, tip: '一件薄外套或针织开衫就够，方便随时穿脱。' },
+    { max: 23, key: 'mild', label: '舒适', layers: 0, tip: '单穿或薄叠穿都合适，用配饰点亮整体。' },
+    { max: 29, key: 'warm', label: '偏热', layers: 0, tip: '选透气轻薄面料，浅色更清爽，避免多层叠穿。' },
+    { max: Infinity, key: 'hot', label: '炎热', layers: 0, tip: '以吸汗透气的短袖或连衣裙为主，少层次、浅色系。' }
+  ];
+  function bandOf(t) {
+    for (let i = 0; i < TEMP_BANDS.length; i++) if (t < TEMP_BANDS[i].max) return TEMP_BANDS[i];
+    return TEMP_BANDS[TEMP_BANDS.length - 1];
+  }
+
+  /* WMO 天气代码 → 中文描述 */
+  const WMO = {
+    0: '晴', 1: '晴间多云', 2: '多云', 3: '阴', 45: '雾', 48: '雾凇',
+    51: '毛毛雨', 53: '小雨', 55: '中雨', 56: '冻雨', 57: '冻雨',
+    61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '冻雨',
+    71: '小雪', 73: '中雪', 75: '大雪', 77: '米雪',
+    80: '阵雨', 81: '阵雨', 82: '强阵雨', 85: '阵雪', 86: '强阵雪',
+    95: '雷阵雨', 96: '雷阵雨伴冰雹', 99: '雷阵雨伴冰雹'
+  };
+  function weatherIcon(code, temp) {
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '✳';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return '≋';
+    if (code === 45 || code === 48) return '≈';
+    if (code === 0 || code === 1) return '◉';
+    return '◐';
+  }
+  function weatherTip(code, temp) {
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '有雪，注意防滑，鞋履选防水保暖款。';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return '有雨，建议带伞，避开麂皮与浅色鞋。';
+    if (code === 45 || code === 48) return '有雾潮湿，发型与面料容易塌，选挺括一点的外层。';
+    if (temp >= 30) return '高温，注意防晒与补水，避开厚重面料。';
+    if (temp <= 2) return '接近冰点，注意保暖内层与手脚防护。';
+    return '';
+  }
 
   function zoneOf(item) {
     const cat = itemCategory(item);
@@ -468,7 +521,7 @@
     }
   }
 
-  /* ---------- 所在地与季节 ---------- */
+  /* ---------- 所在地、实时气温与场景 ---------- */
   function seasonNow() {
     const m = new Date().getMonth() + 1;
     if (m >= 3 && m <= 5) return '春';
@@ -477,19 +530,149 @@
     return '冬';
   }
 
-  function climateOf(city) {
-    if (!city) return '未指定城市，按通用四季穿衣建议处理';
-    if (['北京', '西安'].indexOf(city) > -1) return city + '：北方干冷、昼夜温差大，重视防风与叠穿';
-    if (['广州', '深圳', '厦门'].indexOf(city) > -1) return city + '：南方温暖潮湿，轻薄透气、注意防晒与闷热';
-    return city + '：长江流域湿冷与湿热分明，注重层次和透气';
-  }
-
   const SEASON_TIPS = {
     春: '早晚温差大，适合薄外套叠穿，颜色可以清浅一些。',
     夏: '以透气、吸汗、浅色为主，避免过多层次。',
     秋: '适合针织与薄风衣，用中性色打底、亮色点缀。',
     冬: '注意保暖与防风，优先厚外套、针织和高领，配色可沉稳。'
   };
+
+  function N(v, fallback) { const n = Number(v); return isFinite(n) ? Math.round(n) : fallback; }
+  function dateStamp() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  // 天气服务不可用时按季节给出估算温度，保证演示不中断
+  function estimateWeather(city, season) {
+    const base = { 春: 18, 夏: 29, 秋: 17, 冬: 4 }[season] || 18;
+    return {
+      city: city, temp: base, feels: base, min: base - 4, max: base + 4,
+      humidity: 0, code: 3, desc: '天气数据暂不可用', time: '',
+      source: 'estimate', fetchedAt: Date.now()
+    };
+  }
+
+  const WEATHER_CACHE_PREFIX = 'ootdWeather:';
+  function readWeatherCache(city) {
+    try {
+      const raw = global.localStorage.getItem(WEATHER_CACHE_PREFIX + city);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (d.date !== dateStamp() || Date.now() - d.fetchedAt > 30 * 60 * 1000) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function writeWeatherCache(city, data) {
+    try {
+      global.localStorage.setItem(WEATHER_CACHE_PREFIX + city,
+        JSON.stringify(Object.assign({}, data, { date: dateStamp() })));
+    } catch (e) { /* 隐私模式下忽略 */ }
+  }
+
+  function activeCity() { return ($('#ai-city') || {}).value || ''; }
+  function customTemp() {
+    const el = $('#ai-temp-override');
+    if (!el || el.value === '') return null;
+    const t = Number(el.value);
+    return isFinite(t) && t >= -30 && t <= 50 ? Math.round(t) : null;
+  }
+
+  // 当前搭配上下文：城市 + 实时气温（或自定义）+ 场景 + 风格 + 季节
+  function currentContext() {
+    const city = activeCity();
+    const season = ($('#ai-season') || {}).value || seasonNow();
+    const scene = ($('#ai-scene') || {}).value || '日常通勤';
+    const style = ($('#ai-style') || {}).value || '';
+    const override = customTemp();
+    const w = (weather && (!city || weather.city === city)) ? weather : estimateWeather(city, season);
+    const temp = override != null ? override : w.temp;
+    return {
+      city: city, season: season, scene: scene, style: style,
+      temp: temp, weather: w, band: bandOf(temp), custom: override != null
+    };
+  }
+
+  function renderWeather() {
+    const icon = $('#ai-weather-icon'), tempEl = $('#ai-weather-temp'), meta = $('#ai-weather-meta');
+    if (!icon || !tempEl || !meta) return;
+    const ctx = currentContext();
+    const w = ctx.weather;
+    if (!weather && ctx.city) {
+      icon.textContent = '◌';
+      tempEl.textContent = ctx.city + ' · 正在获取实时气温…';
+      meta.textContent = '正在读取所选城市的当天天气';
+      return;
+    }
+    icon.textContent = w.source === 'live' ? weatherIcon(w.code, w.temp) : '◌';
+    tempEl.textContent = (ctx.city || '未选城市') + ' · ' + ctx.temp + '°C' +
+      (ctx.custom ? '（自定义）' : '') + ' · ' + (w.source === 'live' ? w.desc : '按季节估算');
+    const bits = [];
+    if (w.source === 'live') {
+      if (ctx.custom) {
+        bits.push('实时天气 ' + w.desc + '，气温已手动覆盖');
+      } else {
+        bits.push('体感 ' + w.feels + '°C');
+        if (isFinite(w.min) && isFinite(w.max)) bits.push('今日 ' + w.min + '°~' + w.max + '°');
+      }
+      if (w.time) bits.push('观测 ' + w.time);
+    } else {
+      bits.push('天气服务暂不可用，已按' + ctx.season + '季估算');
+    }
+    bits.push(ctx.band.label + ' · ' + ctx.band.tip);
+    meta.textContent = bits.join(' · ');
+  }
+
+  // Open-Meteo 公共天气接口：无需密钥，只按城市中心点查询，不上传精确位置
+  async function fetchWeather(city, force) {
+    if (!city) { weather = null; renderWeather(); return null; }
+    const cached = !force ? readWeatherCache(city) : null;
+    if (cached) { weather = cached; renderWeather(); return weather; }
+    const coords = Data.CITIES.find(function (c) { return c.name === city; });
+    if (!coords) {
+      weather = estimateWeather(city, ($('#ai-season') || {}).value || seasonNow());
+      renderWeather();
+      return weather;
+    }
+    if (weatherCtrl) weatherCtrl.abort();
+    const ctrl = new global.AbortController();
+    weatherCtrl = ctrl;
+    const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + coords.lat +
+        '&longitude=' + coords.lng +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code' +
+        '&daily=temperature_2m_max,temperature_2m_min' +
+        '&timezone=Asia%2FShanghai&forecast_days=1';
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('weather_http_' + res.status);
+      const j = await res.json();
+      const cur = j.current || {}, daily = j.daily || {};
+      const code = Number(cur.weather_code);
+      weather = {
+        city: city,
+        temp: N(cur.temperature_2m, 18),
+        feels: N(cur.apparent_temperature, N(cur.temperature_2m, 18)),
+        humidity: N(cur.relative_humidity_2m, 0),
+        code: code,
+        desc: WMO[code] || '多云',
+        min: N((daily.temperature_2m_min || [])[0], 0),
+        max: N((daily.temperature_2m_max || [])[0], 0),
+        time: String(cur.time || '').slice(11, 16),
+        source: 'live',
+        fetchedAt: Date.now()
+      };
+      writeWeatherCache(city, weather);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return weather; // 被更新的请求取代，不覆盖结果
+      weather = estimateWeather(city, ($('#ai-season') || {}).value || seasonNow());
+    } finally {
+      clearTimeout(timer);
+      if (weatherCtrl === ctrl) weatherCtrl = null;
+      renderWeather();
+    }
+    return weather;
+  }
 
   function haversine(lat1, lng1, lat2, lng2) {
     const r = 6371, p = Math.PI / 180;
@@ -511,13 +694,34 @@
   function initControls() {
     const city = $('#ai-city');
     if (city) {
-      const saved = Data.getUserCity() || '';
+      const saved = Data.getUserCity() || '上海';
       city.innerHTML = '<option value="">不限城市</option>' + Data.getCities().map(function (c) {
         return '<option value="' + esc(c) + '"' + (c === saved ? ' selected' : '') + '>' + esc(c) + '</option>';
       }).join('');
+      city.value = saved;
+        city.addEventListener('change', function () {
+          Data.setUserCity(city.value);
+          weather = null;
+          renderWeather();
+          fetchWeather(city.value);
+        });
     }
     const season = $('#ai-season');
     if (season) season.value = seasonNow();
+
+    const tempOverride = $('#ai-temp-override');
+    if (tempOverride) tempOverride.addEventListener('input', renderWeather);
+    const refresh = $('#ai-weather-refresh');
+    if (refresh) refresh.addEventListener('click', function () {
+      if (!activeCity()) { toast('请先选择城市'); return; }
+      refresh.disabled = true;
+      refresh.textContent = '获取中…';
+      fetchWeather(activeCity(), true).then(function () {
+        refresh.disabled = false;
+        refresh.textContent = '刷新天气';
+        toast(weather && weather.source === 'live' ? '已更新实时气温' : '天气服务暂不可用，已按季节估算');
+      });
+    });
 
     const locateBtn = $('#ai-locate');
     if (locateBtn) locateBtn.addEventListener('click', function () {
@@ -528,10 +732,14 @@
         if (!c) { toast('附近暂未开通，请手动选择城市'); return; }
         if (city) city.value = c;
         Data.setUserCity(c); // 只保存城市名，不保存精确坐标
-        toast('已定位到 ' + c);
+        weather = null;
+        renderWeather();
+        fetchWeather(c);
+        toast('已定位到 ' + c + '，正在读取当地气温');
       }, function () { toast('定位失败或未授权，请手动选择城市'); },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     });
+    renderWeather();
   }
 
   async function loadModels() {
@@ -561,7 +769,7 @@
   }
 
   /* ---------- 结构化 AI 输出 ---------- */
-  function buildMessages(city, season) {
+  function buildMessages(ctx) {
     const wardrobe = items.map(function (i) {
       return {
         id: i.id,
@@ -572,16 +780,28 @@
         season: String(i.season || '').slice(0, 20)
       };
     });
+    const sc = SCENES[ctx.scene] || SCENES['日常通勤'];
+    const w = ctx.weather;
+    const weatherLine = ctx.custom
+      ? (ctx.city || '当地') + ' 自定义气温 ' + ctx.temp + '°C'
+      : w.source === 'live'
+        ? ctx.city + ' 当前实况 ' + ctx.temp + '°C（体感 ' + w.feels + '°C，' + w.desc + '，今日 ' + w.min + '~' + w.max + '°C）'
+        : (ctx.city || '当地') + ' 按' + ctx.season + '季估算 ' + ctx.temp + '°C';
+    const extra = weatherTip(w.code, ctx.temp);
     const system = '你是 OOTD STUDIO 的穿搭顾问。只使用用户提供的衣柜单品搭配，不得编造不存在的衣服。'
       + '回答必须是合法 JSON，不要使用 Markdown 代码块，不要输出 JSON 以外的文字。语言使用简体中文。';
     const user = [
-      '所在地：' + climateOf(city) + '。季节：' + season + '。' + SEASON_TIPS[season],
+      '出行信息：' + weatherLine + '。穿衣温度带：' + ctx.band.label + '。' + ctx.band.tip,
+      '场景：' + ctx.scene + '。' + sc.brief,
+      '风格偏好：' + (ctx.style ? ctx.style : '不限，按单品本身风格自由搭配') + '。季节（仅作衣柜分类参考，以气温为准）：' + ctx.season + '。',
+      extra ? '天气特别注意：' + extra : '',
       '衣柜单品（JSON）：' + JSON.stringify(wardrobe),
-      '请只从上述单品中挑选，生成 2 到 3 套完整搭配。',
+      '请只从上述单品中挑选，生成 2 到 3 套完整搭配；每套都要能应对上述气温与场景。',
       '严格返回如下 JSON 结构：',
       '{"summary":"一句总体建议","outfits":[{"title":"搭配名","style":"风格标签","itemIds":[单品id数字],"why":"为什么适合当地和季节","tips":"穿法小技巧"}]}',
-      'itemIds 必须是上面衣柜里真实存在的 id；每套 2 到 5 件；style 从单品风格中归纳，如极简、通勤、街头。'
-    ].join('\n');
+      'itemIds 必须是上面衣柜里真实存在的 id；每套 2 到 5 件；style 尽量贴合用户选择的风格。',
+      'why 必须写明这套搭配为什么适合当前气温、场景与风格；tips 给出这一场景下的具体穿法。'
+    ].filter(Boolean).join('\n');
     return [{ role: 'system', content: system }, { role: 'user', content: user }];
   }
 
@@ -615,38 +835,97 @@
     return result;
   }
 
+  // 单品打分：温度带决定厚薄，场景决定类型，风格决定偏好
+  function itemScore(it, ctx) {
+    const cat = itemCategory(it);
+    const season = itemSeason(it);
+    const sc = SCENES[ctx.scene] || SCENES['日常通勤'];
+    const key = ctx.band.key;
+    let s = 0;
+    if (key === 'hot' || key === 'warm') {
+      if (cat === '外套') s -= 10;
+      if (['凉鞋', '连衣裙', '上衣'].indexOf(cat) > -1) s += 3;
+      if (season === '夏') s += 3;
+      if (season === '冬') s -= 4;
+    } else if (key === 'freezing' || key === 'cold') {
+      if (cat === '外套') s += 10;
+      if (cat === '靴子' || it.name.indexOf('高领') > -1) s += 3;
+      if (season === '冬') s += 3;
+      if (cat === '凉鞋') s -= 10;
+      if (season === '夏') s -= 3;
+    } else if (key === 'cool') {
+      if (cat === '外套') s += 5;
+      if (season === '秋' || season === '春') s += 2;
+      if (cat === '凉鞋') s -= 4;
+    } else if (season === ctx.season || season === '四季') {
+      s += 2;
+    }
+    if (sc.cats.indexOf(cat) > -1) s += 2;
+    if (sc.avoid.indexOf(cat) > -1) s -= 5;
+    if (ctx.style) {
+      if (it.style === ctx.style) s += 8;
+      else s -= 3;
+    }
+    return s;
+  }
+
   // 模型不可用时的规则搭配：明确标注为离线规则，不伪装成 AI 结果
-  function offlineOutfits(city, season) {
-    function pick(cat) { return items.filter(function (i) { return i.category === cat; }); }
-    const tops = pick('上衣').concat(pick('连衣裙'));
-    const bottoms = pick('下装');
-    const outers = pick('外套');
-    const shoes = pick('鞋履');
-    const extras = pick('配饰').concat(pick('包袋'));
-    const first = function (arr) { return arr.length ? arr[0] : null; };
-    const second = function (arr) { return arr.length > 1 ? arr[1] : first(arr); };
-    const names = function (arr) { return arr.filter(Boolean).map(function (i) { return i.name; }); };
-    const climate = climateOf(city);
+  function offlineOutfits(ctx) {
+    const sc = SCENES[ctx.scene] || SCENES['日常通勤'];
+    const ranked = function (cats) {
+      return items.filter(function (i) { return cats.indexOf(itemCategory(i)) > -1; })
+        .map(function (i) { return { item: i, score: itemScore(i, ctx) }; })
+        .sort(function (a, b) { return b.score - a.score; })
+        .map(function (x) { return x.item; });
+    };
+    const tops = ranked(['上衣', '连衣裙']);
+    const bottoms = ranked(['下装']);
+    const outers = ranked(['外套']);
+    const shoes = ranked(['鞋履', '单鞋', '靴子', '运动鞋', '凉鞋', '高跟鞋']);
+    const extraCats = ['配饰', '包袋', '项链', '耳环', '戒指', '手链', '胸针', '口红']
+      .filter(function (c) { return sc.cats.indexOf(c) > -1; });
+    const extras = extraCats.length ? ranked(extraCats) : [];
+    const at = function (arr, n) { return arr[n] || arr[0] || null; };
+    const needOuter = ctx.band.layers > 0;
+    const w = ctx.weather;
+    const weatherLine = ctx.custom
+      ? (ctx.city || '当地') + '自定义气温 ' + ctx.temp + '°C'
+      : w.source === 'live'
+        ? ctx.city + '当前 ' + ctx.temp + '°C，' + w.desc + '，体感 ' + w.feels + '°C'
+        : (ctx.city || '当地') + '按季节估算 ' + ctx.temp + '°C';
+    const extraTip = weatherTip(w.code, ctx.temp);
+    const whyBase = weatherLine + '，属于' + ctx.band.label + '区间。' + ctx.band.tip
+      + ' ' + sc.brief + '。' + (ctx.style ? '风格锁定「' + ctx.style + '」。' : '风格自由发挥。')
+      + (extraTip ? ' ' + extraTip : '');
     const combos = [
-      { title: '日常基础款', style: '极简', list: [first(tops), first(bottoms), first(outers), first(shoes)], why: climate + '，用基础单品叠穿最稳妥。' + SEASON_TIPS[season], tips: '外套敞开穿，露出内搭腰线，比例更利落。' },
-      { title: '轻层次进阶', style: '通勤', list: [second(tops), second(bottoms) || first(bottoms), first(extras), first(shoes)], why: '用一件配饰改变同一批衣服的观感，适合不想重复穿搭的日子。', tips: '配饰与鞋履呼应一个颜色，整体更完整。' }
+      { title: ctx.band.label + ' · ' + ctx.scene, list: [at(tops, 0), at(bottoms, 0), needOuter ? at(outers, 0) : null, at(shoes, 0), at(extras, 0)] },
+      { title: (ctx.style || '质感') + '进阶', list: [at(tops, 1), at(bottoms, 1), needOuter ? at(outers, 1) : null, at(shoes, 1), at(extras, 1)] }
     ];
     return combos.map(function (c) {
       const used = c.list.filter(Boolean);
       if (used.length < 2) used.push.apply(used, items.slice(0, 2));
-      return { title: c.title, style: c.style, why: c.why, tips: c.tips, pieces: names(used.slice(0, 6)) };
+      return {
+        title: c.title,
+        style: ctx.style || used.map(function (i) { return i.style; }).filter(Boolean)[0] || '',
+        why: whyBase,
+        tips: sc.tip + (needOuter ? ' 外套选方便穿脱的款式。' : ''),
+        pieces: used.slice(0, 6).map(function (i) { return i.name; })
+      };
     });
   }
 
-  function similarLooks(outfits, city) {
+  function similarLooks(outfits, ctx) {
     const styles = outfits.map(function (o) { return o.style; }).filter(Boolean);
+    if (ctx.style) styles.push(ctx.style);
     const all = Data.getLooks() || [];
     return all.map(function (l) {
       let score = 0;
       const style = l.style || '';
       const tags = Array.isArray(l.tags) ? l.tags.join(' ') : String(l.tags || '');
       if (styles.some(function (s) { return style === s || style.indexOf(s) > -1 || tags.indexOf(s) > -1; })) score += 3;
-      if (city && l.city === city) score += 2;
+      if (ctx.style && (style === ctx.style || tags.indexOf(ctx.style) > -1)) score += 3;
+      if (ctx.scene && tags.indexOf(ctx.scene) > -1) score += 2;
+      if (ctx.city && l.city === ctx.city) score += 2;
       score += Math.min(Number(l.likes) || 0, 500) / 500;
       return { look: l, score: score };
     }).filter(function (x) { return x.score > 0; })
@@ -654,13 +933,18 @@
       .slice(0, 6).map(function (x) { return x.look; });
   }
 
-  function renderAI(info) {
+  function renderAI(info, ctx) {
     const result = $('#ai-result');
     if (!result) return;
-    const city = ($('#ai-city') || {}).value || '';
     let html = '';
     if (info.mode === 'offline') html += '<div class="ai-fallback-note">离线规则建议 · 未调用 AI</div>';
     if (info.error) html += '<div class="ai-error">' + esc(info.error) + '</div>';
+    html += '<div class="ai-context-chips">' +
+      '<span class="ai-context-chip">城市 <strong>' + esc(ctx.city || '不限') + '</strong></span>' +
+      '<span class="ai-context-chip">气温 <strong>' + ctx.temp + '°C</strong> · ' + esc(ctx.band.label) + '</span>' +
+      '<span class="ai-context-chip">场景 <strong>' + esc(ctx.scene) + '</strong></span>' +
+      '<span class="ai-context-chip">风格 <strong>' + esc(ctx.style || '不限') + '</strong></span>' +
+      '</div>';
     html += '<p class="ai-summary">' + esc(info.summary) + '</p>';
     html += '<div class="outfit-list">' + info.outfits.map(function (o, i) {
       return '<article class="outfit-card">' +
@@ -676,7 +960,7 @@
       '<div class="masonry" id="similar-looks"></div>';
     result.innerHTML = html;
     const box = $('#similar-looks');
-    if (box && App) App.renderLooks(box, similarLooks(info.outfits, city));
+    if (box && App) App.renderLooks(box, similarLooks(info.outfits, ctx));
   }
 
   function friendlyError(e) {
@@ -693,8 +977,7 @@
     if (items.length < 2) { toast('至少添加 2 件单品才能生成搭配'); return; }
     const btn = $('#ai-generate');
     const modelId = ($('#ai-model') || {}).value || '';
-    const city = ($('#ai-city') || {}).value || '';
-    const season = ($('#ai-season') || {}).value || '冬';
+    const ctx = currentContext();
     const now = Date.now();
     if (now - lastAIAt < MIN_AI_GAP) { toast('请稍候再生成'); return; }
     lastAIAt = now;
@@ -703,39 +986,41 @@
     controller = new global.AbortController();
     if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
     const result = $('#ai-result');
-    if (result) result.innerHTML = '<div class="ai-status">正在阅读你的衣柜，结合 ' + (city || '当地') + ' 气候搭配…</div>';
+    if (result) result.innerHTML = '<div class="ai-status">正在阅读你的衣柜，结合 ' +
+      (ctx.city || '当地') + ' ' + ctx.temp + '°C 与「' + esc(ctx.scene) + '」场景搭配…</div>';
 
+    const prefix = (ctx.city || '当地') + ' ' + ctx.temp + '°C · ' + ctx.scene + ' · ' + (ctx.style || '自由风格') + '：';
     if (!modelId) {
       renderAI({
         mode: 'offline',
-        summary: demoMode
-          ? '已读取你的演示衣橱，结合' + (city || '当地') + '气候与' + season + '季，从 27 件预置单品中搭出下面几套。登录后即可让真实 AI 大模型为你量身搭配。'
-          : '暂时没有可用的 AI 模型，先按衣柜单品与季节给你几套离线搭配。',
-        outfits: offlineOutfits(city, season),
+        summary: prefix + (demoMode
+          ? '已读取你的演示衣橱，根据实时气温与场景，从 27 件预置单品中搭出下面几套。登录后即可让真实 AI 大模型为你量身搭配。'
+          : '暂时没有可用的 AI 模型，先按气温、场景与衣柜单品给你几套离线搭配。'),
+        outfits: offlineOutfits(ctx),
         error: demoMode ? '' : '模型目录为空或加载失败，可刷新页面重试。'
-      });
+      }, ctx);
       if (btn) { btn.disabled = false; btn.textContent = demoMode ? '✦ 重新生成搭配' : '重新生成搭配'; }
       controller = null;
       return;
     }
 
     try {
-      const text = await Cloud.askAI(buildMessages(city, season), modelId, controller.signal);
+      const text = await Cloud.askAI(buildMessages(ctx), modelId, controller.signal);
       const parsed = parseJSON(text);
       const outfits = normalizeOutfits(parsed);
       if (!outfits.length) throw new Error('模型返回中没有可用的单品组合');
       renderAI({
         mode: 'ai',
-        summary: String(parsed.summary || '这是根据你的衣柜与所在地生成的搭配建议。').slice(0, 300),
+        summary: prefix + String(parsed.summary || '这是根据你的衣柜与当天天气生成的搭配建议。').slice(0, 300),
         outfits: outfits
-      });
+      }, ctx);
     } catch (e) {
       renderAI({
         mode: 'offline',
-        summary: '先用你衣柜里的单品搭出两套，稍后再让 AI 细化。',
-        outfits: offlineOutfits(city, season),
+        summary: prefix + '先用你衣柜里的单品搭出两套，稍后再让 AI 细化。',
+        outfits: offlineOutfits(ctx),
         error: friendlyError(e)
-      });
+      }, ctx);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '重新生成搭配'; }
       controller = null;
@@ -757,6 +1042,8 @@
     if (member) member.style.display = 'block';
 
     initControls();
+    // 非阻塞读取所选城市的实时气温；失败时自动按季节估算
+    fetchWeather(activeCity()).catch(function () {});
     if (demoMode) {
       const modelSel = $('#ai-model');
       if (modelSel) modelSel.innerHTML = '<option value="">演示模式 · 规则搭配</option>';

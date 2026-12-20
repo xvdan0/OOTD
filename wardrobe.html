@@ -217,7 +217,19 @@
             <div>
               <span class="eyebrow">AI STYLIST · MADE FOR YOUR CLOSET</span>
               <h2 class="h2">今天穿什么</h2>
-              <p class="lead">只从你自己的衣柜里选单品，结合所在地气候与季节给出搭配。</p>
+              <p class="lead">读取所在地当天实时气温，结合场景与风格，只从你自己的衣柜里选单品搭配。</p>
+            </div>
+          </div>
+
+          <div class="ai-weather-bar" id="ai-weather-bar">
+            <span class="ai-weather-icon" id="ai-weather-icon" aria-hidden="true">◌</span>
+            <div class="ai-weather-copy">
+              <div class="ai-weather-temp" id="ai-weather-temp">正在获取实时气温…</div>
+              <div class="ai-weather-meta" id="ai-weather-meta">选择城市后自动读取当天天气</div>
+            </div>
+            <div class="ai-weather-side">
+              <label class="ai-temp-field" for="ai-temp-override">自定义气温 <input type="number" id="ai-temp-override" min="-30" max="50" step="1" placeholder="℃" aria-label="自定义气温，留空则使用实时气温"></label>
+              <button class="btn btn-sm btn-outline" id="ai-weather-refresh" type="button" title="重新获取实时天气">刷新天气</button>
             </div>
           </div>
 
@@ -228,6 +240,32 @@
                 <select id="ai-city"><option value="">不限城市</option></select>
                 <button class="btn btn-sm btn-outline" id="ai-locate" type="button" title="根据浏览器定位选择城市">定位</button>
               </div>
+            </div>
+            <div class="field">
+              <label for="ai-scene">场景</label>
+              <select id="ai-scene">
+                <option value="日常通勤">日常通勤</option>
+                <option value="约会聚餐">约会聚餐</option>
+                <option value="户外运动">户外运动</option>
+                <option value="旅行出游">旅行出游</option>
+                <option value="校园上课">校园上课</option>
+                <option value="正式场合">正式场合</option>
+                <option value="居家休闲">居家休闲</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ai-style">风格</label>
+              <select id="ai-style">
+                <option value="">不限风格</option>
+                <option value="极简">极简</option>
+                <option value="通勤">通勤</option>
+                <option value="复古">复古</option>
+                <option value="街头">街头</option>
+                <option value="日系">日系</option>
+                <option value="运动">运动</option>
+                <option value="老钱风">老钱风</option>
+                <option value="机能风">机能风</option>
+              </select>
             </div>
             <div class="field">
               <label for="ai-season">季节</label>
@@ -248,7 +286,7 @@
               <p>至少 2 件衣服就能生成建议；搭配越多，方案越丰富。</p>
             </div>
           </div>
-          <p class="data-note">※ 所在地只用于判断气候与穿衣厚度，不会公开你的精确位置；AI 只读取你衣柜里的单品信息，不包含照片中的其他内容。</p>
+          <p class="data-note">※ 气温来自公开天气服务，只按所选城市中心点查询，不上传你的精确位置；断网时按季节估算温度，也可手动输入。AI 只读取你衣柜里的单品信息，不包含照片中的其他内容。</p>
         </div>
       </section>
     </div>

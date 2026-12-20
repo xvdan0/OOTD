@@ -1222,7 +1222,20 @@ body[data-style] .look-card, body[data-style] .filter-bar, body[data-style] .pag
 .saved-outfit-note { font-size: 12px; line-height: 1.7; color: var(--ink-faint); margin: 10px 0 0; padding-left: 10px; border-left: 2px solid var(--accent); }
 
 /* ---------- 我的衣柜 · AI 搭配建议 ---------- */
-.ai-controls { display: grid; grid-template-columns: 1.5fr .8fr 1.1fr auto; gap: 18px; align-items: end; margin-bottom: 30px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.ai-weather-bar { display: flex; align-items: center; gap: 16px; padding: 18px 22px; margin-bottom: 26px; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+.ai-weather-icon { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--accent); width: 38px; text-align: center; flex: none; }
+.ai-weather-copy { flex: 1; min-width: 0; }
+.ai-weather-temp { font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: 1.35; }
+.ai-weather-meta { font-size: 11px; line-height: 1.6; color: var(--ink-soft); margin-top: 4px; }
+.ai-weather-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.ai-temp-field { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .08em; color: var(--ink-faint); white-space: nowrap; }
+.ai-temp-field input { width: 74px; padding: 7px 9px; border: 1px solid var(--line); background: var(--bg-pure); color: var(--ink); font: inherit; font-size: 13px; }
+.ai-temp-field input:focus { outline: none; border-color: var(--accent); }
+.ai-temp-field input::placeholder { color: var(--ink-faint); }
+.ai-context-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.ai-context-chip { font-size: 11px; letter-spacing: .04em; padding: 5px 10px; border: 1px solid var(--line); background: var(--bg); }
+.ai-context-chip strong { color: var(--accent); font-weight: 600; }
+.ai-controls { display: grid; grid-template-columns: 1.25fr 1fr 1fr .7fr 1fr auto; gap: 14px; align-items: end; margin-bottom: 30px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
 .ai-city-row { display: flex; gap: 8px; }
 .ai-city-row select { flex: 1; min-width: 0; }
 .ai-city-row .btn { white-space: nowrap; }
@@ -1253,11 +1266,15 @@ body[data-style] .look-card, body[data-style] .filter-bar, body[data-style] .pag
   .wardrobe-grid { grid-template-columns: repeat(3, 1fr); }
   .outfit-list, .saved-outfit-grid { grid-template-columns: repeat(2, 1fr); }
   .outfit-builder-grid { grid-template-columns: repeat(2, 1fr); }
+  .ai-controls { grid-template-columns: repeat(3, 1fr); }
+  .ai-action-field { grid-column: 1 / -1; }
 }
 @media (max-width: 780px) {
   .wardrobe-form-grid { grid-template-columns: repeat(2, 1fr); }
   .ai-controls { grid-template-columns: repeat(2, 1fr); }
   .ai-action-field { grid-column: 1 / -1; }
+  .ai-weather-bar { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .ai-weather-side { width: 100%; justify-content: flex-start; }
   .wardrobe-status { padding: 16px 18px; }
 }
 @media (max-width: 640px) {
