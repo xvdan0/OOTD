@@ -644,10 +644,10 @@
     return 'https://s.taobao.com/search?q=' + encodeURIComponent(brand + ' ' + name);
   };
   const HOT_ITEMS = [
-    { name: 'Oversized 羊毛西装', brand: 'COS', price: '¥1,690', image: img('1591047139829-d91aecb6caea', 600), link: tbSearch('COS', 'Oversized 羊毛西装'), tag: '本周热门' },
-    { name: '复古厚底乐福鞋', brand: 'Charles & Keith', price: '¥799', image: img('1549298916-b41d501d3772', 600), link: tbSearch('Charles & Keith', '复古厚底乐福鞋'), tag: '编辑推荐' },
-    { name: '驼色羊毛大衣', brand: 'Uniqlo', price: '¥1,299', image: img('1539533018447-63fcce2678e3', 600), link: tbSearch('优衣库', '驼色羊毛大衣'), tag: '冬季必备' },
-    { name: '极简金属项链', brand: 'APM Monaco', price: '¥890', image: img('1617038220319-276d3cfab638', 600), link: tbSearch('APM Monaco', '极简金属项链'), tag: '点睛单品' }
+    { name: '复古飞行夹克', brand: 'COS', price: '¥1,690', image: img('1591047139829-d91aecb6caea', 600), link: tbSearch('COS', '复古飞行夹克'), tag: '本周热门' },
+    { name: '美拉德厚底运动鞋', brand: 'Nike', price: '¥799', image: img('1549298916-b41d501d3772', 600), link: tbSearch('Nike', '美拉德 厚底运动鞋'), tag: '编辑推荐' },
+    { name: '驼色系带羊毛大衣', brand: 'Uniqlo', price: '¥1,299', image: img('1539533018447-63fcce2678e3', 600), link: tbSearch('优衣库', '驼色系带大衣'), tag: '冬季必备' },
+    { name: '金属扭结耳环', brand: 'APM Monaco', price: '¥890', image: img('1617038220319-276d3cfab638', 600), link: tbSearch('APM Monaco', '金属扭结耳环'), tag: '点睛单品' }
   ];
 
   /* ---------- 淘宝同款 · 冬季热榜（真实在售数据快照） ----------
@@ -656,14 +656,14 @@
    * 点击「去淘宝搜同款」按「品牌 + 款名」跳转淘宝站内搜索获取实时价格。
    */
   const TAOBAO_FINDS = [
-    { brand: '海宁以笙', name: '水波纹全羊毛双面呢大衣 加长浴袍款', price: '¥546', platform: '淘宝', sales: '人气款', tag: '静奢高级', image: img('1591047139829-d91aecb6caea', 600) },
+    { brand: '海宁以笙', name: '美拉德飞行夹克 加厚棒球领', price: '¥546', platform: '淘宝', sales: '人气款', tag: '静奢高级', image: img('1591047139829-d91aecb6caea', 600) },
     { brand: 'Lily 丽丽', name: '100% 羊毛立领收腰双面呢大衣', price: '¥440', platform: '天猫', sales: '旗舰店', tag: '通勤优选', image: img('1539533018447-63fcce2678e3', 600) },
-    { brand: '依好', name: '绵羊毛翻领通勤大衣 25-8059', price: '¥418', platform: '淘宝', sales: '商场同款', tag: '30+通勤', image: img('1544022613-e87ca75a784a', 600) },
-    { brand: '夏至夏末', name: '赫本风黑呢双面呢羊毛大衣', price: '¥568', platform: '淘宝', sales: '秋冬爆款', tag: '赫本风', image: img('1594633312681-425c7b97ccd1', 600) },
-    { brand: '百丽 Belle', name: '复古厚底加绒马丁靴 E8V1DDD5', price: '¥420', platform: '天猫', sales: '已售1000+', tag: '英伦复古', image: img('1549298916-b41d501d3772', 600) },
-    { brand: '星期六 ST&SAT', name: '英伦风厚底美拉德骑士靴', price: '¥264', platform: '天猫', sales: '88VIP', tag: '美拉德', image: img('1520639888713-7851133b1ed0', 600) },
-    { brand: '优衣库 UNIQLO', name: '无缝羽绒连帽外套', price: '¥799', platform: '淘宝', sales: '冬季热门', tag: '极寒通勤', image: img('1551028719-00167b16eac5', 600) },
-    { brand: '优衣库 UNIQLO', name: '防风摇粒绒拉链外套 486116', price: '¥239', platform: '淘宝', sales: '实用主义', tag: '轻盈保暖', image: img('1591047139829-d91aecb6caea', 600) }
+    { brand: '依好', name: '复古工装风多口袋夹克 25-8059', price: '¥418', platform: '淘宝', sales: '商场同款', tag: '30+通勤', image: img('1544022613-e87ca75a784a', 600) },
+    { brand: '夏至夏末', name: '高腰束脚休闲裤 显瘦九分裤', price: '¥568', platform: '淘宝', sales: '秋冬爆款', tag: '赫本风', image: img('1594633312681-425c7b97ccd1', 600) },
+    { brand: 'Nike 耐克', name: '复古厚底运动鞋 美拉德棕', price: '¥420', platform: '天猫', sales: '已售1000+', tag: '英伦复古', image: img('1549298916-b41d501d3772', 600) },
+    { brand: '星期六 ST&SAT', name: '英伦风厚底系带工装靴', price: '¥264', platform: '天猫', sales: '88VIP', tag: '美拉德', image: img('1520639888713-7851133b1ed0', 600) },
+    { brand: 'ZARA', name: '机车风 PU 皮衣夹克', price: '¥799', platform: '淘宝', sales: '冬季热门', tag: '极寒通勤', image: img('1551028719-00167b16eac5', 600) },
+    { brand: '优衣库 UNIQLO', name: '复古飞行员夹克 486116', price: '¥239', platform: '淘宝', sales: '实用主义', tag: '轻盈保暖', image: img('1591047139829-d91aecb6caea', 600) }
   ];
 
   /* ---------- 城市坐标表（GCJ-02 火星坐标，供腾讯地图使用） ----------

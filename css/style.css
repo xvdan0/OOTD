@@ -209,7 +209,24 @@ button { cursor: pointer; }
   line-height: 1.3; margin-top: 18px; color: rgba(255,255,255,0.82);
 }
 .hero .lead { color: rgba(255,255,255,0.82); font-size: 18px; }
-.hero-actions { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+.hero-actions { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; align-items: center; }
+/* Hero 主推：AI 搭配体验 */
+.hero-actions .btn-ai-hero {
+  background: linear-gradient(135deg, #d9b981 0%, #b08d57 100%);
+  color: #1a1610; border-color: transparent; font-weight: 600;
+  box-shadow: 0 6px 26px rgba(208,170,110,.32), inset 0 1px 0 rgba(255,255,255,.4);
+  position: relative; overflow: hidden;
+}
+.hero-actions .btn-ai-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.32) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform .7s var(--ease);
+}
+.hero-actions .btn-ai-hero:hover { background: linear-gradient(135deg, #e6c68f 0%, #bd985e 100%); color: #1a1610; box-shadow: 0 8px 32px rgba(208,170,110,.5); }
+.hero-actions .btn-ai-hero:hover::after { transform: translateX(120%); }
+.hero-actions .btn-ai-hero svg { width: 18px; height: 18px; }
+.hero-ai-hint { margin: 12px 0 0; font-size: 12px; letter-spacing: .05em; color: rgba(255,255,255,.72); }
+.hero-ai-hint::before { content: "✦"; color: #e6c68f; margin-right: 6px; }
 .hero-meta { display: flex; gap: 40px; margin-top: 54px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.24); }
 .hero-meta div { display: flex; flex-direction: column; }
 .hero-meta strong { font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1; }
@@ -1676,3 +1693,10 @@ body.fr-open { overflow: hidden; }
   .fr-disclaimer { padding: 12px 18px 18px; }
 }
 
+
+/* ===== AI 搭配体验：一键直达高亮 ===== */
+@keyframes aiFocusFlash {
+  0%, 100% { box-shadow: none; }
+  30%, 70% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 40px rgba(176,141,87,.18); }
+}
+#ai-section.ai-focus-flash { animation: aiFocusFlash 2.2s var(--ease); scroll-margin-top: 12px; }

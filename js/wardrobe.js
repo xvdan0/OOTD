@@ -132,7 +132,7 @@
     const guest = $('#guest-view');
     if (guest) guest.style.display = 'none';
     const aiResult = $('#ai-result');
-    if (aiResult) aiResult.innerHTML = '<div class="empty ai-empty"><h3 class="h3">登录后体验 AI 搭配</h3><p>演示模式可浏览衣柜与搭配库，登录后即可生成专属搭配建议。</p></div>';
+    if (aiResult) aiResult.innerHTML = '<div class="empty ai-empty"><h3 class="h3">点「生成搭配建议」开始体验</h3><p>当前为演示模式，将用预置的 27 件单品为你生成搭配；登录后自动切换为真实 AI 大模型分析。</p></div>';
     updateQuotaHint();
   }
 
@@ -689,7 +689,7 @@
   }
 
   async function generate() {
-    if (demoGuard('AI 搭配建议')) return;
+    // 演示模式同样可体验：未登录时用预置衣橱走规则搭配，登录后自动切换真实 AI
     if (items.length < 2) { toast('至少添加 2 件单品才能生成搭配'); return; }
     const btn = $('#ai-generate');
     const modelId = ($('#ai-model') || {}).value || '';
@@ -708,11 +708,13 @@
     if (!modelId) {
       renderAI({
         mode: 'offline',
-        summary: '暂时没有可用的 AI 模型，先按衣柜单品与季节给你几套离线搭配。',
+        summary: demoMode
+          ? '已读取你的演示衣橱，结合' + (city || '当地') + '气候与' + season + '季，从 27 件预置单品中搭出下面几套。登录后即可让真实 AI 大模型为你量身搭配。'
+          : '暂时没有可用的 AI 模型，先按衣柜单品与季节给你几套离线搭配。',
         outfits: offlineOutfits(city, season),
-        error: '模型目录为空或加载失败，可刷新页面重试。'
+        error: demoMode ? '' : '模型目录为空或加载失败，可刷新页面重试。'
       });
-      if (btn) { btn.disabled = false; btn.textContent = '重新生成搭配'; }
+      if (btn) { btn.disabled = false; btn.textContent = demoMode ? '✦ 重新生成搭配' : '重新生成搭配'; }
       controller = null;
       return;
     }
@@ -745,7 +747,10 @@
     const year = $('#year');
     if (year) year.textContent = new Date().getFullYear();
 
-    const session = await Cloud.getSession();
+    // 云服务不可用（如断网/SDK 未加载）时按演示模式运行，保证展示不中断
+    let session = { user: null };
+    try { session = await Cloud.getSession(); }
+    catch (e) { session = { user: null }; }
     demoMode = !session.user;
 
     const member = $('#member-view');
@@ -754,7 +759,9 @@
     initControls();
     if (demoMode) {
       const modelSel = $('#ai-model');
-      if (modelSel) modelSel.innerHTML = '<option value="">登录后可使用 AI</option>';
+      if (modelSel) modelSel.innerHTML = '<option value="">演示模式 · 规则搭配</option>';
+      const genBtn = $('#ai-generate');
+      if (genBtn) genBtn.textContent = '✦ 生成搭配建议（演示）';
     } else {
       loadModels().catch(function () {});
     }
@@ -851,6 +858,18 @@
     if (!demoMode) {
       await refreshOutfits();
       await refreshWardrobe();
+    }
+
+    // 「AI 搭配体验」一键直达：从首页 Hero 进入时自动滚动定位到 AI 区
+    var focusMatch = location.search.match(/[?&]focus=([^&]+)/);
+    if (focusMatch && decodeURIComponent(focusMatch[1]) === 'ai') {
+      setTimeout(function () {
+        var target = document.getElementById('ai-section');
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.classList.add('ai-focus-flash');
+        setTimeout(function () { target.classList.remove('ai-focus-flash'); }, 2200);
+      }, 380);
     }
   }
 

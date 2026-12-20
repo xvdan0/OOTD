@@ -10,6 +10,7 @@
   var DRAWER_ID = 'wardrobe-drawer';
   var loaded = false;
   var lastFocus = null;
+  var pendingFocus = ''; // 需要在 iframe 内定位的目标（如 ai）
 
   function create() {
     if (document.getElementById(DRAWER_ID)) return;
@@ -65,15 +66,16 @@
     var frame = document.createElement('iframe');
     frame.className = 'wd-frame';
     frame.title = '我的衣柜';
-    frame.src = 'wardrobe.html?embed=1';
+    frame.src = 'wardrobe.html?embed=1' + (pendingFocus ? '&focus=' + encodeURIComponent(pendingFocus) : '');
     frame.setAttribute('allow', 'clipboard-write');
     frame.onload = function () { body.classList.add('loaded'); };
     body.innerHTML = '';
     body.appendChild(frame);
   }
 
-  function open(e) {
+  function open(e, focus) {
     if (e) e.preventDefault();
+    pendingFocus = focus || '';
     create();
     var root = document.getElementById(DRAWER_ID);
     if (!root) return;
@@ -105,7 +107,10 @@
       // 抽屉内部的「新页面打开」不拦截
       if (link.closest('#' + DRAWER_ID) || link.target === '_blank') return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      open(e);
+      var focus = '';
+      var m = String(link.getAttribute('href') || '').match(/[?&]focus=([^&]+)/);
+      if (m) focus = decodeURIComponent(m[1]);
+      open(e, focus);
     });
   }
 
